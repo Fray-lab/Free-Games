@@ -2,543 +2,392 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GAME WORLD</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game World</title>
 
-<style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-:root {
-    --blue: #39baff;
-    --purple: #925bff;
-    --panel: rgba(15, 20, 48, .82);
-}
+    body {
+      font-family: Arial, sans-serif;
+      background: #17191d;
+      color: #f2f2f2;
+      min-height: 100vh;
+    }
 
-body {
-    min-height: 100vh;
-    color: white;
-    font-family: Arial, Helvetica, sans-serif;
-    background:
-        radial-gradient(ellipse at 50% 0%, #25245e 0%, transparent 48%),
-        radial-gradient(ellipse at 10% 70%, #151b4c 0%, transparent 45%),
-        linear-gradient(145deg, #050817, #090d25 55%, #030611);
-    overflow-x: hidden;
-}
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    opacity: .7;
-    background-image:
-        radial-gradient(2px 2px at 10% 20%, white 99%, transparent),
-        radial-gradient(1px 1px at 30% 80%, white 99%, transparent),
-        radial-gradient(2px 2px at 70% 30%, #9edbff 99%, transparent),
-        radial-gradient(1px 1px at 85% 65%, white 99%, transparent),
-        radial-gradient(2px 2px at 55% 55%, white 99%, transparent),
-        radial-gradient(1px 1px at 20% 50%, #b9a2ff 99%, transparent);
-    background-size: 260px 230px;
-    z-index: -1;
-}
-
-header {
-    width: min(1200px, 92%);
-    margin: auto;
-    padding: 25px 0 15px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-}
-
-.logo {
-    width: 65px;
-    height: 65px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    position: relative;
-    overflow: hidden;
-    background:
-        radial-gradient(circle at 35% 30%, #b7f4ff, #218bd5 35%, #073d83 72%);
-    border: 2px solid #8ce7ff;
-    box-shadow: 0 0 22px #249fff99;
-}
-
-.logo::before {
-    content: "";
-    position: absolute;
-    width: 75px;
-    height: 20px;
-    border: 2px solid #b8efff;
-    border-radius: 50%;
-    transform: rotate(-35deg);
-}
-
-.logo span {
-    font-size: 43px;
-    font-weight: 900;
-    color: white;
-    text-shadow: 0 2px 8px #001c48;
-    z-index: 1;
-}
-
-.brand h1 {
-    font-size: clamp(24px, 4vw, 36px);
-    letter-spacing: 3px;
-    text-shadow: 0 0 18px #42aaff;
-}
-
-.brand p {
-    color: #a7b9e8;
-    font-size: 11px;
-    letter-spacing: 4px;
-    margin-top: 4px;
-}
-
-.info-button {
-    width: 43px;
-    height: 43px;
-    border-radius: 50%;
-    border: 1px solid #75caff;
-    color: white;
-    background: #182b59;
-    font-size: 22px;
-    cursor: pointer;
-    box-shadow: 0 0 15px #319fff66;
-    transition: .2s;
-}
-
-.info-button:hover {
-    transform: scale(1.1);
-    background: #28559a;
-}
-
-.hero {
-    width: min(1100px, 92%);
-    margin: 45px auto 35px;
-    text-align: center;
-}
-
-.hero h2 {
-    font-size: clamp(32px, 6vw, 58px);
-    letter-spacing: 5px;
-    text-shadow: 0 0 25px #5e9cff;
-}
-
-.hero p {
-    color: #b7c8ee;
-    margin-top: 12px;
-    font-size: 16px;
-}
-
-.search-wrap {
-    max-width: 570px;
-    margin: 28px auto 0;
-}
-
-.search-wrap input {
-    width: 100%;
-    padding: 16px 22px;
-    border-radius: 30px;
-    border: 1px solid #527ed0;
-    outline: none;
-    background: rgba(8, 15, 39, .9);
-    color: white;
-    font-size: 16px;
-    box-shadow: 0 0 22px #347dff30;
-}
-
-.search-wrap input:focus {
-    border-color: #55c8ff;
-    box-shadow: 0 0 20px #3caeff66;
-}
-
-.categories {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 11px;
-    margin: 24px auto 0;
-}
-
-.category {
-    border: 1px solid #465b9c;
-    background: rgba(18, 28, 67, .85);
-    color: #dce8ff;
-    padding: 10px 19px;
-    border-radius: 25px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.category:hover,
-.category.active {
-    background: linear-gradient(100deg, #246ed1, #7849d9);
-    border-color: #8edbff;
-    box-shadow: 0 0 16px #398fff66;
-}
-
-.games-section {
-    width: min(1100px, 92%);
-    margin: 48px auto;
-}
-
-.section-heading {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 22px;
-}
-
-.section-heading h2 {
-    font-size: 25px;
-    letter-spacing: 1px;
-}
-
-.section-heading span {
-    color: #7bcaff;
-    font-size: 22px;
-}
-
-.games {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 25px;
-}
-
-.game {
-    display: block;
-    text-decoration: none;
-    color: white;
-    overflow: hidden;
-    border-radius: 19px;
-    background: var(--panel);
-    border: 1px solid #455b9a;
-    box-shadow: 0 10px 35px #0008, 0 0 18px #347dff20;
-    transition: transform .25s, border-color .25s, box-shadow .25s;
-}
-
-.game:hover {
-    transform: translateY(-7px);
-    border-color: #6bd4ff;
-    box-shadow: 0 15px 40px #000a, 0 0 25px #348fff77;
-}
-
-.game-art {
-    height: 190px;
-    display: grid;
-    place-items: center;
-    position: relative;
-    overflow: hidden;
-}
-
-.block-art {
-    background:
-        radial-gradient(circle at 50% 50%, #64caff55, transparent 48%),
-        linear-gradient(135deg, #102d54, #173e65 50%, #10152f);
-}
-
-.block-art::before {
-    content: "🌳";
-    position: absolute;
-    font-size: 85px;
-    left: 16%;
-    bottom: 4px;
-    filter: drop-shadow(0 8px 8px #0008);
-}
-
-.block-art::after {
-    content: "🟩";
-    position: absolute;
-    font-size: 65px;
-    right: 16%;
-    bottom: 9px;
-    filter: drop-shadow(0 8px 8px #0008);
-}
-
-.block-art .big-icon {
-    font-size: 76px;
-    z-index: 1;
-    filter: drop-shadow(0 8px 12px #0009);
-}
-
-.space-art {
-    background:
-        radial-gradient(circle at 50% 50%, #784bff55, transparent 43%),
-        linear-gradient(135deg, #10123b, #25145d 55%, #090e2b);
-}
-
-.space-art::before {
-    content: "✦       ·       ✧       ·";
-    position: absolute;
-    top: 20px;
-    color: #d5d4ff;
-    font-size: 25px;
-    letter-spacing: 12px;
-}
-
-.space-art .big-icon {
-    font-size: 95px;
-    transform: rotate(-18deg);
-    filter: drop-shadow(0 0 18px #9b76ff);
-}
-
-.game-info {
-    padding: 20px;
-}
-
-.game-info h3 {
-    font-size: 23px;
-    margin-bottom: 8px;
-}
-
-.game-info p {
-    color: #b3c2e6;
-    line-height: 1.5;
-    font-size: 14px;
-}
-
-.game-label {
-    display: inline-block;
-    margin-top: 15px;
-    padding: 7px 12px;
-    border-radius: 20px;
-    color: #dff5ff;
-    background: #234b80;
-    border: 1px solid #477fbd;
-    font-size: 12px;
-}
-
-.empty {
-    display: none;
-    text-align: center;
-    color: #b9c9ed;
-    padding: 30px;
-}
-
-.info-panel {
-    display: none;
-    width: min(650px, 90%);
-    margin: 25px auto;
-    padding: 25px;
-    border-radius: 18px;
-    border: 1px solid #5a91d4;
-    background: rgba(12, 19, 49, .96);
-    box-shadow: 0 0 30px #328bff44;
-    text-align: center;
-}
-
-.info-panel.show {
-    display: block;
-}
-
-.info-panel h2 {
-    margin-bottom: 12px;
-    color: #8edbff;
-}
-
-.info-panel p {
-    color: #d0dcf6;
-    line-height: 1.7;
-}
-
-.close-info {
-    margin-top: 17px;
-    padding: 9px 20px;
-    border: 1px solid #629de0;
-    border-radius: 20px;
-    color: white;
-    background: #1b3970;
-    cursor: pointer;
-}
-
-footer {
-    text-align: center;
-    color: #7f91bc;
-    padding: 35px 15px;
-    border-top: 1px solid #26345d;
-    margin-top: 60px;
-    font-size: 13px;
-}
-
-@media (max-width: 600px) {
     header {
-        padding-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 7%;
+      background: #202329;
+      border-bottom: 1px solid #444;
     }
 
     .logo {
-        width: 52px;
-        height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 25px;
+      font-weight: bold;
     }
 
-    .logo span {
-        font-size: 35px;
+    .logo-icon {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #aaa;
+      border-radius: 50%;
+      font-size: 25px;
     }
 
-    .brand p {
-        letter-spacing: 2px;
+    button {
+      cursor: pointer;
+      border: 1px solid #777;
+      background: #30343b;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
     }
 
-    .hero {
-        margin-top: 35px;
+    button:hover {
+      background: #454b55;
     }
 
-    .games-section {
-        margin-top: 38px;
+    main {
+      max-width: 1150px;
+      margin: auto;
+      padding: 45px 22px;
     }
-}
-</style>
+
+    .intro {
+      text-align: center;
+      margin-bottom: 38px;
+    }
+
+    .intro h1 {
+      font-size: 38px;
+      margin-bottom: 12px;
+    }
+
+    .intro p {
+      color: #b7b7b7;
+      font-size: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      margin-bottom: 25px;
+    }
+
+    #search {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 15px;
+      border: 1px solid #666;
+      border-radius: 8px;
+      background: #252930;
+      color: white;
+      font-size: 15px;
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 30px;
+    }
+
+    .category.active {
+      background: #777;
+      border-color: #aaa;
+    }
+
+    .games {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 22px;
+    }
+
+    .game-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 245px;
+      padding: 22px;
+      background: #22262d;
+      border: 1px solid #777;
+      border-radius: 13px;
+      text-decoration: none;
+      color: white;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      background: #2c3139;
+    }
+
+    .game-icon {
+      display: grid;
+      place-items: center;
+      height: 105px;
+      margin-bottom: 18px;
+      border-radius: 9px;
+      background: #303640;
+      font-size: 48px;
+    }
+
+    .game-card h2 {
+      font-size: 21px;
+      margin-bottom: 9px;
+    }
+
+    .game-card p {
+      color: #bdbdbd;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .game-label {
+      display: inline-block;
+      width: fit-content;
+      margin-top: auto;
+      padding-top: 18px;
+      color: #ccc;
+      font-size: 12px;
+    }
+
+    .beta-label {
+      display: inline-block;
+      width: fit-content;
+      margin-top: auto;
+      padding: 7px 10px;
+      border: 1px solid #999;
+      border-radius: 6px;
+      color: #eee;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .coming-soon {
+      border-style: dashed;
+      background: #1e2228;
+    }
+
+    footer {
+      margin-top: 55px;
+      padding: 25px;
+      text-align: center;
+      border-top: 1px solid #444;
+      color: #888;
+      font-size: 13px;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.75);
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      padding: 30px;
+      background: #252a32;
+      border: 1px solid #777;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .modal h2 {
+      margin-bottom: 17px;
+    }
+
+    .modal p {
+      color: #ccc;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .close-button {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 5px 10px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 17px 5%;
+      }
+
+      .intro h1 {
+        font-size: 30px;
+      }
+
+      main {
+        padding-top: 32px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<header>
-    <div class="brand">
-        <div class="logo"><span>B</span></div>
-        <div>
-            <h1>GAME WORLD</h1>
-            <p>DEINE WELT. DEINE SPIELE.</p>
-        </div>
+  <header>
+    <div class="logo">
+      <div class="logo-icon">G</div>
+      <span>Game World</span>
     </div>
 
-    <button class="info-button" onclick="toggleInfo()" aria-label="Informationen">i</button>
-</header>
+    <button onclick="openInfo()">Info</button>
+  </header>
 
-<section class="hero">
-    <h2>WILLKOMMEN!</h2>
-    <p>Entdecke deine nächste Spielwelt.</p>
+  <main>
+    <section class="intro">
+      <h1>Willkommen in Game World</h1>
+      <p>Entdecke verschiedene Spiele und finde dein nächstes Abenteuer.</p>
+    </section>
 
-    <div class="search-wrap">
-        <input
-            id="search"
-            type="search"
-            placeholder="🔎  Suche nach einem Spiel..."
-            oninput="filterGames()"
-        >
+    <div class="toolbar">
+      <input
+        id="search"
+        type="search"
+        placeholder="Spiel suchen..."
+        oninput="filterGames()"
+      >
     </div>
 
-    <div class="categories">
-        <button class="category active" onclick="setCategory('alle', this)">Alle Spiele</button>
-        <button class="category" onclick="setCategory('abenteuer', this)">Abenteuer</button>
-        <button class="category" onclick="setCategory('arcade', this)">Arcade</button>
-        <button class="category" onclick="setCategory('action', this)">Action</button>
+    <nav class="categories">
+      <button class="category active" onclick="setCategory('Alle Spiele', this)">Alle Spiele</button>
+      <button class="category" onclick="setCategory('Abenteuer', this)">Abenteuer</button>
+      <button class="category" onclick="setCategory('Arcade', this)">Arcade</button>
+      <button class="category" onclick="setCategory('Action', this)">Action</button>
+      <button class="category" onclick="setCategory('Klassiker', this)">Klassiker</button>
+    </nav>
+
+    <section class="games" id="games">
+
+      <a class="game-card" href="blockwelt.html" data-category="Abenteuer">
+        <div class="game-icon">🧱</div>
+        <h2>BlockWorld</h2>
+        <p>Baue deine eigene Welt und entdecke neue Möglichkeiten.</p>
+        <span class="game-label">Abenteuer</span>
+      </a>
+
+      <a class="game-card" href="Star-Plane.html" data-category="Arcade">
+        <div class="game-icon">🚀</div>
+        <h2>Star-Plane</h2>
+        <p>Starte dein Weltraumabenteuer und spiele dich durch die Galaxie.</p>
+        <span class="game-label">Arcade</span>
+      </a>
+
+      <a class="game-card" href="Rome.html" data-category="Klassiker">
+        <div class="game-icon">🏛️</div>
+        <h2>Rome</h2>
+        <p>Entdecke das Spiel rund um das alte Rom.</p>
+        <span class="game-label">Klassiker</span>
+      </a>
+
+      <div class="game-card coming-soon" data-category="Alle Spiele">
+        <div class="game-icon">＋</div>
+        <h2>Coming Soon</h2>
+        <p>Ein neues Spiel ist in Entwicklung und wird bald veröffentlicht.</p>
+        <span class="beta-label">BETA TEST VERSION</span>
+      </div>
+
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Game World
+  </footer>
+
+  <div class="overlay" id="infoOverlay" onclick="closeInfoOutside(event)">
+    <div class="modal">
+      <button class="close-button" onclick="closeInfo()">✕</button>
+      <h2>Über Game World</h2>
+      <p>
+        Willkommen bei Game World! Hier findest du verschiedene Spiele,
+        die du direkt über unsere Website entdecken kannst.
+      </p>
+      <p>
+        Neue Spiele und Funktionen werden nach und nach ergänzt.
+      </p>
+      <button onclick="closeInfo()">Schließen</button>
     </div>
-</section>
+  </div>
 
-<div class="info-panel" id="infoPanel">
-    <h2>🌍 Das GAME-WORLD-Team</h2>
-    <p>
-        Willkommen bei GAME WORLD!
-        Wir sind das Team hinter dieser Spielewelt.
-        Wir werden dafür sorgen, dass GAME WORLD regelmäßig
-        neue Spiele, Verbesserungen und Updates bekommt.
-        Viel Spaß beim Spielen!
-    </p>
-    <button class="close-info" onclick="toggleInfo()">Schließen</button>
-</div>
+  <script>
+    let selectedCategory = "Alle Spiele";
 
-<main class="games-section">
-    <div class="section-heading">
-        <span>✦</span>
-        <h2>Unsere Spiele</h2>
-    </div>
+    function setCategory(category, button) {
+      selectedCategory = category;
 
-    <div class="games" id="games">
+      document.querySelectorAll(".category").forEach(item => {
+        item.classList.remove("active");
+      });
 
-        <a class="game" href="blockwelt.html"
-           data-name="blockworld blockwelt minecraft"
-           data-category="abenteuer">
-            <div class="game-art block-art">
-                <div class="big-icon">⛏️</div>
-            </div>
-            <div class="game-info">
-                <h3>BlockWorld</h3>
-                <p>Baue deine eigene Welt, entdecke neue Orte und werde kreativ!</p>
-                <span class="game-label">🌲 Abenteuer</span>
-            </div>
-        </a>
+      button.classList.add("active");
+      filterGames();
+    }
 
-        <a class="game" href="Star-Plane.html"
-           data-name="star plane star-plane weltraum raumschiff"
-           data-category="arcade">
-            <div class="game-art space-art">
-                <div class="big-icon">🚀</div>
-            </div>
-            <div class="game-info">
-                <h3>Star-Plane</h3>
-                <p>Starte ins Weltall und erlebe dein nächstes Weltraumabenteuer!</p>
-                <span class="game-label">🚀 Arcade</span>
-            </div>
-        </a>
+    function filterGames() {
+      const search = document.getElementById("search").value.toLowerCase();
+      const cards = document.querySelectorAll(".game-card");
 
-    </div>
+      cards.forEach(card => {
+        const title = card.querySelector("h2").textContent.toLowerCase();
+        const description = card.querySelector("p").textContent.toLowerCase();
+        const category = card.dataset.category;
 
-    <div class="empty" id="empty">
-        Keine Spiele gefunden.
-    </div>
-</main>
+        const matchesSearch =
+          title.includes(search) || description.includes(search);
 
-<footer>
-    <p>✦ GAME WORLD ✦</p>
-    <p>Deine Spielewelt im Universum.</p>
-</footer>
-
-<script>
-let currentCategory = "alle";
-
-function toggleInfo() {
-    document.getElementById("infoPanel").classList.toggle("show");
-}
-
-function setCategory(category, button) {
-    currentCategory = category;
-
-    document.querySelectorAll(".category").forEach(btn => {
-        btn.classList.remove("active");
-    });
-
-    button.classList.add("active");
-    filterGames();
-}
-
-function filterGames() {
-    const search = document.getElementById("search").value.toLowerCase();
-    const games = document.querySelectorAll(".game");
-    let visible = 0;
-
-    games.forEach(game => {
-        const name = game.dataset.name.toLowerCase();
-        const category = game.dataset.category;
-
-        const matchesSearch = name.includes(search);
         const matchesCategory =
-            currentCategory === "alle" || category === currentCategory;
+          selectedCategory === "Alle Spiele" ||
+          category === selectedCategory;
 
-        if (matchesSearch && matchesCategory) {
-            game.style.display = "block";
-            visible++;
-        } else {
-            game.style.display = "none";
-        }
-    });
+        card.style.display =
+          matchesSearch && matchesCategory ? "flex" : "none";
+      });
+    }
 
-    document.getElementById("empty").style.display =
-        visible === 0 ? "block" : "none";
-}
-</script>
+    function openInfo() {
+      document.getElementById("infoOverlay").classList.add("show");
+    }
+
+    function closeInfo() {
+      document.getElementById("infoOverlay").classList.remove("show");
+    }
+
+    function closeInfoOutside(event) {
+      if (event.target.id === "infoOverlay") {
+        closeInfo();
+      }
+    }
+  </script>
 
 </body>
 </html>
