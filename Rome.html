@@ -1,9 +1,15 @@
+Hier ist die komplett neu geschriebene Version deines Rommé-Spiels in einer einzigen HTML-Datei.
+Was jetzt neu dabei ist:
+ * Sprachumschalter (Deutsch / Englisch): Direkt im Menü und oben in der Leiste umschaltbar – inklusive der Stapel (Talon / Ablage bzw. Stock / Discard), Statusmeldungen, Buttons und Punktestände.
+ * Klare Zug-Anzeige: Oben in der Leiste und an den Spieler-/Bot-Karten wird deutlich hervorgehoben, wer gerade am Zug ist (inkl. Blink-/Hervorhebungs-Effekt und eigener Anzeige für „Du bist dran“).
+ * Karten frei verschieben (Drag & Drop auf PC, Tablet & Handy): Du kannst eine Handkarte gedrückt halten und zwischen andere Karten ziehen, um deine Hand selbst zu sortieren. Ein kurzes Antippen/Klicken wählt die Karte wie gewohnt aus.
+Kopiere den gesamten Code, speichere ihn als romme.html und öffne ihn im Browser:
 <!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Rommé - Vollversion</title>
+    <title>Rommé / Rummy</title>
     <style>
         :root {
             --bg-color: #153e32;
@@ -30,7 +36,6 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Overlays (Menü & Punkte) */
         .overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -45,12 +50,12 @@
 
         .menu-box {
             background: var(--table-felt);
-            padding: 30px 25px;
+            padding: 28px 22px;
             border-radius: 16px;
             box-shadow: 0 12px 35px rgba(0,0,0,0.6);
             text-align: center;
             border: 2px solid var(--primary);
-            max-width: 480px;
+            max-width: 500px;
             width: 100%;
         }
 
@@ -61,23 +66,47 @@
             letter-spacing: 2px;
         }
 
+        .lang-switch {
+            display: inline-flex;
+            background: rgba(0,0,0,0.35);
+            border-radius: 8px;
+            padding: 4px;
+            gap: 4px;
+            margin-bottom: 14px;
+        }
+
+        .lang-btn {
+            background: transparent;
+            color: #ddd;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+            color: #111;
+        }
+
         .bot-btn {
             background: var(--accent);
             color: white;
             border: none;
-            padding: 14px 20px;
+            padding: 13px 18px;
             margin: 6px;
-            font-size: 1.1rem;
+            font-size: 1.08rem;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
             transition: transform 0.1s, background 0.2s;
-            min-width: 100px;
+            min-width: 95px;
         }
 
         .bot-btn:hover { background: #d35400; transform: scale(1.04); }
 
-        /* Score Table */
         table.score-table {
             width: 100%;
             border-collapse: collapse;
@@ -112,7 +141,34 @@
             background: rgba(0,0,0,0.35);
             padding: 10px 14px;
             border-radius: 10px;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
+        }
+
+        .turn-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.45);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-weight: bold;
+            font-size: 1.02rem;
+        }
+
+        .turn-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+            animation: pulse 1.3s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.65; }
         }
 
         #status-msg {
@@ -135,14 +191,28 @@
             padding: 8px 14px;
             border-radius: 8px;
             text-align: center;
-            min-width: 95px;
+            min-width: 105px;
             border: 2px solid transparent;
             font-size: 0.85rem;
+            transition: all 0.2s;
         }
 
         .opponent-box.active {
             border-color: var(--primary);
-            box-shadow: 0 0 10px rgba(241,196,15,0.5);
+            background: rgba(241, 196, 15, 0.16);
+            box-shadow: 0 0 12px rgba(241,196,15,0.55);
+            transform: translateY(-2px);
+        }
+
+        .turn-tag {
+            display: inline-block;
+            margin-top: 4px;
+            background: var(--primary);
+            color: #111;
+            font-weight: bold;
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 999px;
         }
 
         /* Mitte: Stapel & Auslagen */
@@ -152,7 +222,7 @@
             background: var(--table-felt);
             padding: 12px;
             border-radius: 14px;
-            min-height: 200px;
+            min-height: 195px;
             border: 2px solid rgba(255,255,255,0.12);
             align-items: flex-start;
         }
@@ -187,7 +257,6 @@
         .meld-group .card { margin-left: -38px; }
         .meld-group .card:first-child { margin-left: 0; }
 
-        /* Vorbereitete Auslagen (Staged Melds für 40 Pkt.) */
         #staged-area {
             display: none;
             background: rgba(241, 196, 15, 0.12);
@@ -214,7 +283,7 @@
             font-size: 1rem;
             box-shadow: 2px 2px 6px rgba(0,0,0,0.45);
             cursor: pointer;
-            transition: transform 0.15s ease;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
             position: relative;
             flex-shrink: 0;
         }
@@ -232,6 +301,25 @@
             box-shadow: 0 8px 14px rgba(241, 196, 15, 0.85);
             border: 2px solid var(--primary);
             z-index: 10;
+        }
+
+        .card.dragging {
+            position: fixed;
+            z-index: 999;
+            pointer-events: none;
+            transform: scale(1.08) rotate(-3deg);
+            box-shadow: 0 14px 24px rgba(0,0,0,0.65);
+            border: 2px solid var(--primary);
+            transition: none;
+        }
+
+        .card-placeholder {
+            width: var(--card-width);
+            height: var(--card-height);
+            border-radius: 7px;
+            border: 2px dashed var(--primary);
+            background: rgba(241, 196, 15, 0.16);
+            flex-shrink: 0;
         }
 
         .card-back {
@@ -275,36 +363,45 @@
         #player-hand-wrapper {
             width: 100%;
             overflow-x: auto;
-            padding: 24px 10px 12px 10px;
-            background: rgba(0,0,0,0.18);
+            padding: 24px 12px 14px 12px;
+            background: rgba(0,0,0,0.22);
             border-radius: 12px;
+            border: 2px solid transparent;
+            touch-action: none;
+        }
+
+        #player-hand-wrapper.my-turn {
+            border-color: rgba(241, 196, 15, 0.45);
         }
 
         #player-hand {
             display: flex;
+            align-items: center;
             justify-content: center;
             min-height: var(--card-height);
             min-width: min-content;
             margin: 0 auto;
         }
 
-        #player-hand .card { margin-left: -12px; }
-        #player-hand .card:first-child { margin-left: 0; }
+        #player-hand .card,
+        #player-hand .card-placeholder { margin-left: -12px; }
+        #player-hand .card:first-child,
+        #player-hand .card-placeholder:first-child { margin-left: 0; }
 
         .deck-label {
             text-align: center;
-            font-size: 0.78rem;
-            margin-top: 4px;
-            color: #ddd;
+            font-size: 0.82rem;
+            font-weight: bold;
+            margin-top: 5px;
+            color: #f0f0f0;
         }
 
-        /* Responsive für Handy & schmale Tablets */
         @media (max-width: 768px) {
             :root {
                 --card-width: 54px;
                 --card-height: 78px;
             }
-            .card { font-size: 0.85rem; padding: 3px; }
+            .card, .card-placeholder { font-size: 0.85rem; padding: 3px; }
             .card-center { font-size: 1.3rem; }
             .card-bottom { font-size: 0.75rem; }
 
@@ -324,7 +421,8 @@
             #melds-area { justify-content: center; width: 100%; }
             .meld-group .card { margin-left: -28px; }
             #player-hand { justify-content: flex-start; }
-            #player-hand .card { margin-left: -18px; }
+            #player-hand .card,
+            #player-hand .card-placeholder { margin-left: -18px; }
             .action-btn { padding: 10px 11px; font-size: 0.82rem; flex: 1 1 auto; }
         }
     </style>
@@ -334,42 +432,59 @@
     <!-- STARTMENÜ -->
     <div id="menu-screen" class="overlay">
         <div class="menu-box">
-            <h1>ROMMÉ</h1>
-            <p style="color:#ddd; font-size:0.95rem;">
-                Offizielle Regeln • 104 Karten + 6 Joker • 40 Pkt. Eröffnung<br>
-                Inkl. Joker-Tausch, Multi-Auslage, schlauer Bots &amp; Handy-Modus
-            </p>
-            <p style="margin-top: 22px; font-weight: bold;">Wähle die Anzahl der Bots:</p>
+            <div class="lang-switch">
+                <button class="lang-btn active" id="lang-de" onclick="setLanguage('de')">🇩🇪 Deutsch</button>
+                <button class="lang-btn" id="lang-en" onclick="setLanguage('en')">🇬🇧 English</button>
+            </div>
+            <h1 id="menu-title">ROMMÉ</h1>
+            <p id="menu-subtitle" style="color:#ddd; font-size:0.94rem; margin: 6px 0 0 0;"></p>
+            <p id="menu-choose-bots" style="margin-top: 20px; font-weight: bold;"></p>
             <div>
-                <button class="bot-btn" onclick="startNewMatch(1)">1 Bot</button>
-                <button class="bot-btn" onclick="startNewMatch(2)">2 Bots</button>
-                <button class="bot-btn" onclick="startNewMatch(3)">3 Bots</button>
-                <button class="bot-btn" onclick="startNewMatch(4)">4 Bots</button>
+                <button class="bot-btn" onclick="startNewMatch(1)" data-bots="1"></button>
+                <button class="bot-btn" onclick="startNewMatch(2)" data-bots="2"></button>
+                <button class="bot-btn" onclick="startNewMatch(3)" data-bots="3"></button>
+                <button class="bot-btn" onclick="startNewMatch(4)" data-bots="4"></button>
             </div>
         </div>
     </div>
 
-    <!-- RUNDENENDE / PUNKTE-OVERLAY -->
+    <!-- RUNDENENDE -->
     <div id="round-over-screen" class="overlay" style="display:none;">
         <div class="menu-box">
-            <h1 id="winner-title">Runde beendet!</h1>
+            <h1 id="winner-title"></h1>
             <table class="score-table">
                 <thead>
-                    <tr><th>Spieler</th><th>Hand (Minuspkt.)</th><th>Gesamt</th></tr>
+                    <tr>
+                        <th id="th-player"></th>
+                        <th id="th-hand"></th>
+                        <th id="th-total"></th>
+                    </tr>
                 </thead>
                 <tbody id="score-table-body"></tbody>
             </table>
-            <button class="bot-btn" onclick="startNextRound()">Nächste Runde</button>
-            <button class="action-btn" style="background:#555; margin-left:8px;" onclick="location.reload()">Menü</button>
+            <button class="bot-btn" id="btn-next-round" onclick="startNextRound()"></button>
+            <button class="action-btn" id="btn-over-menu" style="background:#555; margin-left:8px;" onclick="location.reload()"></button>
         </div>
     </div>
 
     <!-- SPIELFELD -->
     <div id="game-board">
         <div class="header-bar">
-            <div><strong id="meld-status">Noch nicht ausgelegt (40 Pkt.)</strong></div>
-            <div id="status-msg">Willkommen!</div>
-            <button class="action-btn" style="padding: 6px 12px;" onclick="location.reload()">Menü</button>
+            <div><strong id="meld-status"></strong></div>
+            <div style="display:flex; gap:6px; align-items:center;">
+                <div class="lang-switch" style="margin-bottom:0; padding:2px;">
+                    <button class="lang-btn active" id="hdr-lang-de" style="padding:4px 8px; font-size:0.78rem;" onclick="setLanguage('de')">DE</button>
+                    <button class="lang-btn" id="hdr-lang-en" style="padding:4px 8px; font-size:0.78rem;" onclick="setLanguage('en')">EN</button>
+                </div>
+                <button class="action-btn" id="btn-menu" style="padding: 6px 12px;" onclick="location.reload()"></button>
+            </div>
+        </div>
+
+        <div class="turn-banner">
+            <span class="turn-dot"></span>
+            <span id="turn-indicator"></span>
+            <span style="opacity:0.45;">|</span>
+            <span id="status-msg"></span>
         </div>
 
         <div id="opponents-area"></div>
@@ -380,31 +495,30 @@
                     <div class="card card-back" id="draw-pile" onclick="playerDrawDeck()">
                         <span id="deck-count">0</span>
                     </div>
-                    <div class="deck-label">Talon</div>
+                    <div class="deck-label" id="label-stock"></div>
                 </div>
                 <div>
                     <div id="discard-pile" onclick="playerDrawDiscard()"></div>
-                    <div class="deck-label">Ablage</div>
+                    <div class="deck-label" id="label-discard"></div>
                 </div>
             </div>
             <div id="melds-area"></div>
         </div>
 
-        <!-- Zwischenspeicher für 40-Punkte-Eröffnung -->
         <div id="staged-area">
             <div style="font-weight:bold; color:var(--primary);">
-                Vorgemerkt: <span id="staged-points">0</span> / 40 Pkt.
+                <span id="label-staged"></span> <span id="staged-points">0</span> / 40 <span id="label-pts"></span>
             </div>
             <div id="staged-melds" style="display:flex; gap:10px; flex-wrap:wrap; flex-grow:1;"></div>
-            <button class="action-btn commit-btn" onclick="commitStagedMelds()">Jetzt auslegen</button>
-            <button class="action-btn discard-btn" style="padding:7px 10px;" onclick="cancelStagedMelds()">Zurücknehmen</button>
+            <button class="action-btn commit-btn" id="btn-commit" onclick="commitStagedMelds()"></button>
+            <button class="action-btn discard-btn" id="btn-cancel-staged" style="padding:7px 10px;" onclick="cancelStagedMelds()"></button>
         </div>
 
         <div id="player-controls">
-            <button class="action-btn meld-btn" id="btn-meld" onclick="playerMeld()">Auslegen / Vormerken</button>
-            <button class="action-btn" onclick="sortHand('suit')">Farbe sort.</button>
-            <button class="action-btn" onclick="sortHand('rank')">Wert sort.</button>
-            <button class="action-btn discard-btn" id="btn-discard" onclick="playerDiscard()">Abwerfen (Ende)</button>
+            <button class="action-btn meld-btn" id="btn-meld" onclick="playerMeld()"></button>
+            <button class="action-btn" id="btn-sort-suit" onclick="sortHand('suit')"></button>
+            <button class="action-btn" id="btn-sort-rank" onclick="sortHand('rank')"></button>
+            <button class="action-btn discard-btn" id="btn-discard" onclick="playerDiscard()"></button>
         </div>
 
         <div id="player-hand-wrapper">
@@ -416,14 +530,179 @@
         const SUITS = ['♥', '♦', '♣', '♠'];
         const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 
+        const I18N = {
+            de: {
+                title: 'ROMMÉ',
+                subtitle: 'Offizielle Regeln • 104 Karten + 6 Joker • 40 Pkt. Eröffnung<br>Karten gedrückt halten & verschieben zum Sortieren',
+                chooseBots: 'Wähle die Anzahl der Bots:',
+                botOne: '1 Bot',
+                botMany: n => `${n} Bots`,
+                you: 'Du',
+                botName: n => `Bot ${n}`,
+                stock: 'Talon',
+                discard: 'Ablage',
+                menu: 'Menü',
+                openedStatus: 'Ausgelegt ✅ (Anlegen & Joker-Tausch aktiv)',
+                unopenedStatus: 'Noch nicht ausgelegt (40 Pkt. benötigt)',
+                turnPrefix: 'Am Zug:',
+                nowTurn: name => `${name} ist dran`,
+                yourTurnDraw: 'Du bist dran! Ziehe vom Talon oder Ablagestapel.',
+                botThinking: name => `${name} überlegt...`,
+                drewDeck: 'Karte gezogen! Lege aus, tausche Joker oder wirf ab.',
+                drewDiscard: 'Vom Ablagestapel gezogen! Lege aus oder wirf ab.',
+                invalidMeld: 'Ungültig! Wähle mind. 3 Karten als Satz oder Reihe.',
+                laidMeld: pts => `Ausgelegt! (${pts} Pkt.)`,
+                stagedEnough: pts => `Vorgemerkt: ${pts} Pkt. – Klicke auf „Jetzt auslegen“!`,
+                stagedNeedMore: pts => `Vorgemerkt: ${pts}/40 Pkt. Lege noch mehr dazu!`,
+                need40Commit: pts => `Erst ${pts} Punkte vorgemerkt. Du brauchst mind. 40!`,
+                openedSuccess: pts => `Eröffnung mit ${pts} Punkten geschafft! Anlegen & Joker-Tausch frei.`,
+                stagedCancelled: 'Vorgemerkte Karten zurückgenommen.',
+                needOpenFirst: 'Erst mit 40 Punkten auslegen, bevor du anlegst oder Joker tauschst!',
+                selectOneCard: 'Wähle genau 1 Karte aus deiner Hand.',
+                jokerStolen: '⭐ Joker geraubt! Er liegt jetzt in deiner Hand.',
+                laidOff: 'Karte angelegt!',
+                cardNotFit: 'Diese Karte passt hier nicht dran.',
+                commitOrCancelFirst: 'Bitte erst vorgemerkte Meldungen auslegen oder zurücknehmen!',
+                selectOneDiscard: 'Wähle genau 1 Karte zum Abwerfen.',
+                stagedLabel: 'Vorgemerkt:',
+                ptsLabel: 'Pkt.',
+                commitBtn: 'Jetzt auslegen',
+                cancelBtn: 'Zurücknehmen',
+                meldBtn: 'Auslegen / Vormerken',
+                sortSuit: 'Farbe sort.',
+                sortRank: 'Wert sort.',
+                discardBtn: 'Abwerfen (Ende)',
+                cardsCount: n => `${n} Karten`,
+                oppOpened: 'Ausgelegt',
+                oppUnopened: 'Offen',
+                winnerTitle: name => `🎉 ${name} gewinnt!`,
+                thPlayer: 'Spieler',
+                thHand: 'Hand (Minuspkt.)',
+                thTotal: 'Gesamt',
+                nextRound: 'Nächste Runde',
+                backMenu: 'Menü'
+            },
+            en: {
+                title: 'RUMMY',
+                subtitle: 'Official Rules • 104 Cards + 6 Jokers • 40 Pts Opening<br>Press & drag cards to reorder your hand',
+                chooseBots: 'Choose the number of bots:',
+                botOne: '1 Bot',
+                botMany: n => `${n} Bots`,
+                you: 'You',
+                botName: n => `Bot ${n}`,
+                stock: 'Stock',
+                discard: 'Discard',
+                menu: 'Menu',
+                openedStatus: 'Melded ✅ (Lay-offs & Joker swaps active)',
+                unopenedStatus: 'Not melded yet (40 pts needed)',
+                turnPrefix: 'Current Turn:',
+                nowTurn: name => `${name}'s turn`,
+                yourTurnDraw: 'Your turn! Draw from Stock or Discard pile.',
+                botThinking: name => `${name} is thinking...`,
+                drewDeck: 'Card drawn! Meld, swap a Joker, or discard.',
+                drewDiscard: 'Drawn from Discard! Meld, swap a Joker, or discard.',
+                invalidMeld: 'Invalid! Select at least 3 cards as a set or run.',
+                laidMeld: pts => `Melded! (${pts} pts)`,
+                stagedEnough: pts => `Staged: ${pts} pts – Click "Meld Now"!`,
+                stagedNeedMore: pts => `Staged: ${pts}/40 pts. Add more cards!`,
+                need40Commit: pts => `Only ${pts} pts staged. You need at least 40!`,
+                openedSuccess: pts => `Opened with ${pts} pts! Lay-offs & Joker swaps unlocked.`,
+                stagedCancelled: 'Staged melds returned to hand.',
+                needOpenFirst: 'Meld 40 points first before laying off or swapping Jokers!',
+                selectOneCard: 'Select exactly 1 card from your hand.',
+                jokerStolen: '⭐ Joker swapped! It is now in your hand.',
+                laidOff: 'Card laid off!',
+                cardNotFit: 'This card does not fit here.',
+                commitOrCancelFirst: 'Meld or cancel your staged combinations first!',
+                selectOneDiscard: 'Select exactly 1 card to discard.',
+                stagedLabel: 'Staged:',
+                ptsLabel: 'pts',
+                commitBtn: 'Meld Now',
+                cancelBtn: 'Cancel',
+                meldBtn: 'Meld / Stage',
+                sortSuit: 'Sort Suit',
+                sortRank: 'Sort Rank',
+                discardBtn: 'Discard (End)',
+                cardsCount: n => `${n} cards`,
+                oppOpened: 'Melded',
+                oppUnopened: 'Unmelded',
+                winnerTitle: name => `🎉 ${name} wins!`,
+                thPlayer: 'Player',
+                thHand: 'Hand (Penalty)',
+                thTotal: 'Total',
+                nextRound: 'Next Round',
+                backMenu: 'Menu'
+            }
+        };
+
+        let lang = 'de';
         let deck = [];
         let discardPile = [];
-        let melds = []; // Array von { cards: [...], type: 'SET'|'RUN', aceLow: bool }
+        let melds = [];
         let players = [];
         let currentPlayer = 0;
         let turnPhase = 'DRAW';
         let selectedCards = new Set();
-        let stagedMelds = []; // Für Multi-Meldungen bei der 40-Punkte-Eröffnung
+        let stagedMelds = [];
+        let statusKey = null;
+
+        // Drag-to-reorder Zustand
+        let dragState = null;
+
+        function t(key, ...args) {
+            const val = I18N[lang][key];
+            return typeof val === 'function' ? val(...args) : val;
+        }
+
+        function setLanguage(newLang) {
+            lang = newLang;
+            document.documentElement.lang = newLang;
+            document.getElementById('lang-de').classList.toggle('active', newLang === 'de');
+            document.getElementById('lang-en').classList.toggle('active', newLang === 'en');
+            document.getElementById('hdr-lang-de').classList.toggle('active', newLang === 'de');
+            document.getElementById('hdr-lang-en').classList.toggle('active', newLang === 'en');
+
+            document.getElementById('menu-title').innerText = t('title');
+            document.getElementById('menu-subtitle').innerHTML = t('subtitle');
+            document.getElementById('menu-choose-bots').innerText = t('chooseBots');
+            document.querySelectorAll('#menu-screen .bot-btn').forEach(btn => {
+                const n = parseInt(btn.dataset.bots, 10);
+                btn.innerText = n === 1 ? t('botOne') : t('botMany', n);
+            });
+
+            document.getElementById('btn-menu').innerText = t('menu');
+            document.getElementById('label-stock').innerText = t('stock');
+            document.getElementById('label-discard').innerText = t('discard');
+            document.getElementById('label-staged').innerText = t('stagedLabel');
+            document.getElementById('label-pts').innerText = t('ptsLabel');
+            document.getElementById('btn-commit').innerText = t('commitBtn');
+            document.getElementById('btn-cancel-staged').innerText = t('cancelBtn');
+            document.getElementById('btn-meld').innerText = t('meldBtn');
+            document.getElementById('btn-sort-suit').innerText = t('sortSuit');
+            document.getElementById('btn-sort-rank').innerText = t('sortRank');
+            document.getElementById('btn-discard').innerText = t('discardBtn');
+            document.getElementById('th-player').innerText = t('thPlayer');
+            document.getElementById('th-hand').innerText = t('thHand');
+            document.getElementById('th-total').innerText = t('thTotal');
+            document.getElementById('btn-next-round').innerText = t('nextRound');
+            document.getElementById('btn-over-menu').innerText = t('backMenu');
+
+            if (players.length > 0) {
+                players[0].name = t('you');
+                for (let i = 1; i < players.length; i++) {
+                    players[i].name = t('botName', i);
+                }
+                if (statusKey) {
+                    updateStatus(t(statusKey.key, ...statusKey.args));
+                }
+                render();
+            }
+        }
+
+        function setStatusKey(key, ...args) {
+            statusKey = { key, args };
+            updateStatus(t(key, ...args));
+        }
 
         function createDeck() {
             let newDeck = [];
@@ -450,9 +729,9 @@
         }
 
         function startNewMatch(botCount) {
-            players = [{ name: 'Du', isBot: false, hand: [], hasOpened: false, totalScore: 0 }];
+            players = [{ name: t('you'), isBot: false, hand: [], hasOpened: false, totalScore: 0 }];
             for (let i = 1; i <= botCount; i++) {
-                players.push({ name: `Bot ${i}`, isBot: true, hand: [], hasOpened: false, totalScore: 0 });
+                players.push({ name: t('botName', i), isBot: true, hand: [], hasOpened: false, totalScore: 0 });
             }
             document.getElementById('menu-screen').style.display = 'none';
             document.getElementById('game-board').style.display = 'flex';
@@ -480,12 +759,12 @@
             currentPlayer = 0;
             turnPhase = 'DRAW';
             sortHand('suit');
-            updateStatus("Du bist dran! Ziehe vom Talon oder Ablagestapel.");
+            setStatusKey('yourTurnDraw');
             render();
         }
 
         function getCardPoints(card, asLowAce = false) {
-            if (card.isJoker) return 20; // Strafpunkt auf der Hand
+            if (card.isJoker) return 20;
             if (card.rank === 'A') return asLowAce ? 1 : 11;
             if (['J', 'Q', 'K'].includes(card.rank)) return 10;
             return parseInt(card.rank);
@@ -497,7 +776,6 @@
             let jokerCount = cards.length - nonJokers.length;
             if (nonJokers.length === 0) return { valid: false };
 
-            // 1. SATZ (gleicher Wert, verschiedene Farben, max 4)
             if (cards.length <= 4) {
                 let targetRank = nonJokers[0].rank;
                 let suits = new Set(nonJokers.map(c => c.suit));
@@ -507,7 +785,6 @@
                 }
             }
 
-            // 2. REIHE (gleiche Farbe, aufeinanderfolgend)
             let targetSuit = nonJokers[0].suit;
             if (nonJokers.every(c => c.suit === targetSuit)) {
                 for (let aceLow of [false, true]) {
@@ -557,7 +834,7 @@
             if (deck.length === 0) reshuffleDiscard();
             players[0].hand.push(deck.pop());
             turnPhase = 'PLAY';
-            updateStatus("Karte gezogen! Lege aus, tausche Joker oder wirf ab.");
+            setStatusKey('drewDeck');
             render();
         }
 
@@ -565,7 +842,7 @@
             if (currentPlayer !== 0 || turnPhase !== 'DRAW' || discardPile.length === 0) return;
             players[0].hand.push(discardPile.pop());
             turnPhase = 'PLAY';
-            updateStatus("Vom Ablagestapel gezogen.");
+            setStatusKey('drewDiscard');
             render();
         }
 
@@ -576,6 +853,118 @@
             render();
         }
 
+        // Karten durch Drücken & Ziehen umsortieren (Maus, Touch, Stift)
+        function attachHandDragListeners() {
+            const handEl = document.getElementById('player-hand');
+            const cardEls = handEl.querySelectorAll('.card[data-card-id]');
+
+            cardEls.forEach(el => {
+                el.addEventListener('pointerdown', e => {
+                    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+                    const cardId = parseInt(el.dataset.cardId, 10);
+                    const rect = el.getBoundingClientRect();
+
+                    dragState = {
+                        cardId,
+                        sourceEl: el,
+                        startX: e.clientX,
+                        startY: e.clientY,
+                        offsetX: e.clientX - rect.left,
+                        offsetY: e.clientY - rect.top,
+                        width: rect.width,
+                        height: rect.height,
+                        moved: false,
+                        floatingEl: null,
+                        placeholderEl: null
+                    };
+                });
+            });
+        }
+
+        window.addEventListener('pointermove', e => {
+            if (!dragState) return;
+            const dx = e.clientX - dragState.startX;
+            const dy = e.clientY - dragState.startY;
+
+            if (!dragState.moved && Math.hypot(dx, dy) > 7) {
+                dragState.moved = true;
+
+                const ph = document.createElement('div');
+                ph.className = 'card-placeholder';
+                ph.style.width = dragState.width + 'px';
+                ph.style.height = dragState.height + 'px';
+                dragState.sourceEl.parentNode.insertBefore(ph, dragState.sourceEl);
+                dragState.sourceEl.style.display = 'none';
+                dragState.placeholderEl = ph;
+
+                const floatCard = dragState.sourceEl.cloneNode(true);
+                floatCard.classList.remove('selected');
+                floatCard.classList.add('dragging');
+                floatCard.style.display = 'flex';
+                floatCard.style.width = dragState.width + 'px';
+                floatCard.style.height = dragState.height + 'px';
+                document.body.appendChild(floatCard);
+                dragState.floatingEl = floatCard;
+            }
+
+            if (dragState.moved && dragState.floatingEl) {
+                dragState.floatingEl.style.left = (e.clientX - dragState.offsetX) + 'px';
+                dragState.floatingEl.style.top = (e.clientY - dragState.offsetY) + 'px';
+
+                const handEl = document.getElementById('player-hand');
+                const siblings = [...handEl.querySelectorAll('.card[data-card-id]')].filter(c => c !== dragState.sourceEl);
+
+                let targetBefore = null;
+                for (const sib of siblings) {
+                    const r = sib.getBoundingClientRect();
+                    if (e.clientX < r.left + r.width / 2) {
+                        targetBefore = sib;
+                        break;
+                    }
+                }
+
+                if (targetBefore) {
+                    handEl.insertBefore(dragState.placeholderEl, targetBefore);
+                } else {
+                    handEl.appendChild(dragState.placeholderEl);
+                }
+            }
+        });
+
+        function finishDrag(e) {
+            if (!dragState) return;
+            const state = dragState;
+            dragState = null;
+
+            if (!state.moved) {
+                toggleSelectCard(state.cardId);
+                return;
+            }
+
+            const handEl = document.getElementById('player-hand');
+            const newOrderIds = [];
+            for (const child of handEl.children) {
+                if (child === state.placeholderEl) {
+                    newOrderIds.push(state.cardId);
+                } else if (child.dataset && child.dataset.cardId) {
+                    const id = parseInt(child.dataset.cardId, 10);
+                    if (id !== state.cardId) newOrderIds.push(id);
+                }
+            }
+
+            const cardMap = new Map(players[0].hand.map(c => [c.id, c]));
+            const reordered = newOrderIds.map(id => cardMap.get(id)).filter(Boolean);
+            if (reordered.length === players[0].hand.length) {
+                players[0].hand = reordered;
+            }
+
+            if (state.floatingEl) state.floatingEl.remove();
+            render();
+        }
+
+        window.addEventListener('pointerup', finishDrag);
+        window.addEventListener('pointercancel', finishDrag);
+
         function playerMeld() {
             if (currentPlayer !== 0 || turnPhase !== 'PLAY') return;
             let hand = players[0].hand;
@@ -583,7 +972,7 @@
             let res = validateMeld(chosen);
 
             if (!res.valid) {
-                updateStatus("Ungültig! Wähle mind. 3 Karten als Satz oder Reihe.");
+                setStatusKey('invalidMeld');
                 return;
             }
 
@@ -591,20 +980,15 @@
                 players[0].hand = hand.filter(c => !selectedCards.has(c.id));
                 melds.push({ cards: sortMeldCards(chosen, res), type: res.type, aceLow: res.aceLow });
                 selectedCards.clear();
-                updateStatus(`Ausgelegt! (${res.points} Pkt.)`);
+                setStatusKey('laidMeld', res.points);
                 checkWin(0);
                 render();
             } else {
-                // In Zwischenspeicher für 40-Punkte-Regel legen
                 players[0].hand = hand.filter(c => !selectedCards.has(c.id));
                 stagedMelds.push({ cards: sortMeldCards(chosen, res), points: res.points, type: res.type, aceLow: res.aceLow });
                 selectedCards.clear();
                 let totalStaged = stagedMelds.reduce((s, m) => s + m.points, 0);
-                if (totalStaged >= 40) {
-                    updateStatus(`Vorgemerkt: ${totalStaged} Pkt. – Klicke auf „Jetzt auslegen“!`);
-                } else {
-                    updateStatus(`Vorgemerkt: ${totalStaged}/40 Pkt. Lege noch mehr dazu!`);
-                }
+                setStatusKey(totalStaged >= 40 ? 'stagedEnough' : 'stagedNeedMore', totalStaged);
                 render();
             }
         }
@@ -612,7 +996,7 @@
         function commitStagedMelds() {
             let total = stagedMelds.reduce((s, m) => s + m.points, 0);
             if (total < 40) {
-                updateStatus(`Du hast erst ${total} Punkte vorgemerkt. Du brauchst mind. 40!`);
+                setStatusKey('need40Commit', total);
                 return;
             }
             for (let m of stagedMelds) {
@@ -620,7 +1004,7 @@
             }
             stagedMelds = [];
             players[0].hasOpened = true;
-            updateStatus("Eröffnung mit " + total + " Punkten geschafft! Du darfst jetzt auch anlegen & Joker tauschen.");
+            setStatusKey('openedSuccess', total);
             checkWin(0);
             render();
         }
@@ -631,19 +1015,18 @@
             }
             stagedMelds = [];
             sortHand('suit');
-            updateStatus("Vorgemerkte Karten zurückgenommen.");
+            setStatusKey('stagedCancelled');
             render();
         }
 
-        // Anlegen ODER Joker tauschen (Rauben)
         function interactWithMeld(meldIndex) {
             if (currentPlayer !== 0 || turnPhase !== 'PLAY') return;
             if (!players[0].hasOpened) {
-                updateStatus("Erst mit 40 Punkten auslegen, bevor du anlegst oder Joker tauschst!");
+                setStatusKey('needOpenFirst');
                 return;
             }
             if (selectedCards.size !== 1) {
-                updateStatus("Wähle genau 1 Karte aus deiner Hand.");
+                setStatusKey('selectOneCard');
                 return;
             }
 
@@ -651,7 +1034,6 @@
             let card = players[0].hand.find(c => c.id === cardId);
             let meld = melds[meldIndex];
 
-            // 1. Prüfung auf JOKER-TAUSCH (Rauben)
             let jokerIdx = meld.cards.findIndex(c => c.isJoker);
             if (jokerIdx !== -1 && !card.isJoker) {
                 let testCards = [...meld.cards];
@@ -665,13 +1047,12 @@
                     players[0].hand = players[0].hand.filter(c => c.id !== cardId);
                     players[0].hand.push(stolenJoker);
                     selectedCards.clear();
-                    updateStatus("⭐ Joker geraubt! Er liegt jetzt in deiner Hand.");
+                    setStatusKey('jokerStolen');
                     render();
                     return;
                 }
             }
 
-            // 2. Normales Anlegen
             let testLayOff = [...meld.cards, card];
             let res = validateMeld(testLayOff);
             if (res.valid) {
@@ -680,22 +1061,22 @@
                 meld.type = res.type;
                 meld.aceLow = res.aceLow;
                 selectedCards.clear();
-                updateStatus("Karte angelegt!");
+                setStatusKey('laidOff');
                 checkWin(0);
                 render();
             } else {
-                updateStatus("Diese Karte passt hier nicht dran.");
+                setStatusKey('cardNotFit');
             }
         }
 
         function playerDiscard() {
             if (currentPlayer !== 0 || turnPhase !== 'PLAY') return;
             if (stagedMelds.length > 0) {
-                updateStatus("Bitte erst vorgemerkte Meldungen auslegen oder zurücknehmen!");
+                setStatusKey('commitOrCancelFirst');
                 return;
             }
             if (selectedCards.size !== 1) {
-                updateStatus("Wähle genau 1 Karte zum Abwerfen.");
+                setStatusKey('selectOneDiscard');
                 return;
             }
             let cardId = Array.from(selectedCards)[0];
@@ -729,7 +1110,7 @@
             discardPile = [top];
         }
 
-        // --- BOT LOGIK (Sätze, Reihen & Anlegen) ---
+        // --- BOT LOGIK ---
 
         function nextTurn() {
             currentPlayer = (currentPlayer + 1) % players.length;
@@ -737,10 +1118,10 @@
             render();
 
             if (players[currentPlayer].isBot) {
-                updateStatus(`${players[currentPlayer].name} ist am Zug...`);
+                setStatusKey('botThinking', players[currentPlayer].name);
                 setTimeout(() => runBotTurn(players[currentPlayer]), 950);
             } else {
-                updateStatus("Du bist dran! Ziehe eine Karte.");
+                setStatusKey('yourTurnDraw');
             }
         }
 
@@ -748,7 +1129,6 @@
             let found = [];
             let usedIds = new Set();
 
-            // A) Sätze suchen
             let byRank = {};
             for (let c of hand) {
                 if (!c.isJoker) {
@@ -774,7 +1154,6 @@
                 }
             }
 
-            // B) Reihen suchen
             let bySuit = {};
             for (let c of hand) {
                 if (!c.isJoker && !usedIds.has(c.id)) {
@@ -815,7 +1194,6 @@
             if (deck.length === 0) reshuffleDiscard();
             bot.hand.push(deck.pop());
 
-            // 1. Eigene Sätze & Reihen suchen
             let found = findBotMelds(bot.hand);
             let totalPts = found.reduce((s, m) => s + m.points, 0);
 
@@ -829,7 +1207,6 @@
                 bot.hasOpened = true;
             }
 
-            // 2. An bestehende Auslagen anlegen (wenn eröffnet)
             if (bot.hasOpened && bot.hand.length > 1) {
                 for (let i = bot.hand.length - 1; i >= 0; i--) {
                     if (bot.hand.length <= 1) break;
@@ -848,7 +1225,6 @@
                 }
             }
 
-            // 3. Abwerfen (bevorzugt höchste Nicht-Joker-Karte)
             if (bot.hand.length > 0) {
                 let nonJokers = bot.hand.filter(c => !c.isJoker).sort((a, b) => b.value - a.value);
                 let toDiscard = nonJokers.length > 0 ? nonJokers[0] : bot.hand[0];
@@ -869,7 +1245,7 @@
         }
 
         function showRoundOver(winnerName) {
-            document.getElementById('winner-title').innerText = `🎉 ${winnerName} gewinnt!`;
+            document.getElementById('winner-title').innerText = t('winnerTitle', winnerName);
             let tbody = document.getElementById('score-table-body');
             tbody.innerHTML = '';
 
@@ -879,8 +1255,8 @@
                 tbody.innerHTML += `
                     <tr>
                         <td><strong>${p.name}</strong></td>
-                        <td>${roundPenalty > 0 ? '+' + roundPenalty : '0'} Pkt.</td>
-                        <td><strong>${p.totalScore} Pkt.</strong></td>
+                        <td>${roundPenalty > 0 ? '+' + roundPenalty : '0'} ${t('ptsLabel')}</td>
+                        <td><strong>${p.totalScore} ${t('ptsLabel')}</strong></td>
                     </tr>
                 `;
             }
@@ -893,10 +1269,10 @@
 
         // --- RENDERING ---
 
-        function renderCardHTML(card, isSelected = false, clickHandler = '') {
+        function renderCardHTML(card, isSelected = false, extraAttrs = '') {
             let colorClass = card.isJoker ? 'joker' : (card.suit === '♥' || card.suit === '♦' ? 'red' : 'black');
             return `
-                <div class="card ${colorClass} ${isSelected ? 'selected' : ''}" ${clickHandler}>
+                <div class="card ${colorClass} ${isSelected ? 'selected' : ''}" ${extraAttrs}>
                     <div>${card.isJoker ? '★' : card.rank}</div>
                     <div class="card-center">${card.isJoker ? 'JOK' : card.suit}</div>
                     <div class="card-bottom">${card.isJoker ? '★' : card.rank}</div>
@@ -905,9 +1281,17 @@
         }
 
         function render() {
+            if (!players.length) return;
+
             document.getElementById('meld-status').innerText = players[0].hasOpened
-                ? "Ausgelegt ✅ (Anlegen & Joker-Tausch aktiv)"
-                : "Noch nicht ausgelegt (40 Pkt. benötigt)";
+                ? t('openedStatus')
+                : t('unopenedStatus');
+
+            const activeName = players[currentPlayer].name;
+            document.getElementById('turn-indicator').innerText = `${t('turnPrefix')} ${activeName}`;
+
+            const handWrapper = document.getElementById('player-hand-wrapper');
+            handWrapper.classList.toggle('my-turn', currentPlayer === 0);
 
             document.getElementById('deck-count').innerText = deck.length;
 
@@ -916,11 +1300,13 @@
             oppDiv.innerHTML = '';
             for (let i = 1; i < players.length; i++) {
                 let p = players[i];
+                let isTurn = currentPlayer === i;
                 oppDiv.innerHTML += `
-                    <div class="opponent-box ${currentPlayer === i ? 'active' : ''}">
+                    <div class="opponent-box ${isTurn ? 'active' : ''}">
                         <div><strong>${p.name}</strong></div>
-                        <div>${p.hand.length} Karten</div>
-                        <div style="font-size:0.75rem; color:#ccc;">${p.hasOpened ? 'Ausgelegt' : 'Offen'} | ${p.totalScore} Pkt.</div>
+                        <div>${t('cardsCount', p.hand.length)}</div>
+                        <div style="font-size:0.75rem; color:#ccc;">${p.hasOpened ? t('oppOpened') : t('oppUnopened')} | ${p.totalScore} ${t('ptsLabel')}</div>
+                        ${isTurn ? `<div class="turn-tag">${t('nowTurn', p.name)}</div>` : ''}
                     </div>
                 `;
             }
@@ -938,10 +1324,10 @@
             meldsDiv.innerHTML = '';
             melds.forEach((meld, idx) => {
                 let inner = meld.cards.map(c => renderCardHTML(c)).join('');
-                meldsDiv.innerHTML += `<div class="meld-group" title="Anlegen oder Joker tauschen" onclick="interactWithMeld(${idx})">${inner}</div>`;
+                meldsDiv.innerHTML += `<div class="meld-group" onclick="interactWithMeld(${idx})">${inner}</div>`;
             });
 
-            // Vorgemerkte Auslagen (für 40 Pkt.)
+            // Vorgemerkte Auslagen
             let stagedArea = document.getElementById('staged-area');
             if (stagedMelds.length > 0) {
                 stagedArea.style.display = 'flex';
@@ -956,13 +1342,19 @@
 
             // Spielerhand
             document.getElementById('player-hand').innerHTML = players[0].hand
-                .map(c => renderCardHTML(c, selectedCards.has(c.id), `onclick="toggleSelectCard(${c.id})"`))
+                .map(c => renderCardHTML(c, selectedCards.has(c.id), `data-card-id="${c.id}"`))
                 .join('');
+
+            attachHandDragListeners();
 
             let isMyPlay = (currentPlayer === 0 && turnPhase === 'PLAY');
             document.getElementById('btn-meld').disabled = !isMyPlay;
             document.getElementById('btn-discard').disabled = !isMyPlay;
         }
+
+        // Initiale Sprache setzen
+        setLanguage('de');
     </script>
 </body>
 </html>
+
