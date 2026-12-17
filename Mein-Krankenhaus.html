@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Meine Traum-Klinik 🏥</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        html, body {
+            font-family: 'Fredoka', sans-serif;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #bae6fd;
+            touch-action: none;
+        }
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        .btn-bounce {
+            transition: transform 0.1s ease, filter 0.1s ease;
+        }
+        .btn-bounce:active {
+            transform: scale(0.94) translateY(2px);
+        }
+        .hud-pill {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14), inset 0 -2px 0 rgba(0, 0, 0, 0.06);
+        }
+        @keyframes floatTitle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .float-anim {
+            animation: floatTitle 2.8s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+            50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+        }
+        .play-pulse {
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes rebirthGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); }
+            50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+        }
+        .rebirth-ready {
+            animation: rebirthGlow 1.6s infinite;
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+    <!-- Spielfeld Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Obere HUD-Leiste -->
+    <div id="hud" class="hidden fixed top-0 left-0 right-0 p-2 sm:p-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-20">
+        <!-- Linke Status-Anzeigen -->
+        <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+            <!-- Geld -->
+            <div class="hud-pill rounded-full px-3 sm:px-4 py-1.5 flex items-center gap-2 border-2 border-emerald-400">
+                <span class="text-xl sm:text-2xl">💵</span>
+                <span id="money-text" class="text-lg sm:text-xl font-bold text-emerald-700">120€</span>
+            </div>
+            <!-- Rebirth-Multiplikator -->
+            <div class="hud-pill rounded-full px-3 py-1.5 flex items-center gap-1.5 border-2 border-amber-400" title="Dauerhafter Einkommens-Multiplikator">
+                <span class="text-lg sm:text-xl">🏆</span>
+                <span id="multi-text" class="text-sm sm:text-base font-bold text-amber-700">x1</span>
+            </div>
+            <!-- Krankenhaus-Name & Fortschritt -->
+            <div class="hud-pill rounded-2xl px-3 py-1 flex items-center gap-2 border-2 border-sky-300">
+                <span id="hospital-icon" class="text-lg">🏡</span>
+                <div class="flex flex-col leading-tight min-w-[100px] sm:min-w-[140px]">
+                    <span id="hospital-name" class="text-xs sm:text-sm font-bold text-slate-700 truncate">Dorfpraxis</span>
+                    <div class="w-full h-2 bg-sky-100 rounded-full overflow-hidden mt-0.5">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rechte Status-Anzeigen -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <div class="hud-pill rounded-full px-3 py-1.5 flex items-center gap-1.5 border-2 border-rose-300">
+                <span class="text-base sm:text-lg">❤️</span>
+                <span id="healed-text" class="text-sm sm:text-base font-bold text-slate-700">0</span>
+            </div>
+            <button id="sound-btn" type="button" class="btn-bounce hud-pill rounded-full w-10 h-10 flex items-center justify-center text-xl border-2 border-slate-200 cursor-pointer" title="Ton an/aus">
+                🔊
+            </button>
+        </div>
+    </div>
+
+    <!-- Dynamischer / schwebender virtueller Joystick -->
+    <div id="joystick-base" class="fixed w-28 h-28 sm:w-32 sm:h-32 -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-900/20 backdrop-blur-sm border-4 border-white/75 shadow-xl flex items-center justify-center opacity-0 pointer-events-none z-10 transition-opacity duration-100" style="left: 0; top: 0;">
+        <div id="joystick-knob" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-white to-sky-100 border-2 border-sky-400 shadow-md flex items-center justify-center text-sky-600 font-bold text-xl">
+            ✚
+        </div>
+    </div>
+
+    <!-- Aktions-Buttons unten rechts -->
+    <div id="bottom-actions" class="hidden fixed bottom-4 right-4 z-20 flex flex-col sm:flex-row items-end sm:items-center gap-2.5">
+        <button id="houses-btn" type="button" class="btn-bounce bg-gradient-to-b from-amber-400 to-amber-500 text-white rounded-2xl px-4 py-2.5 font-bold text-sm sm:text-base border-2 border-amber-200 shadow-xl flex items-center gap-2 cursor-pointer">
+            <span class="text-xl">🏥</span>
+            <span>Häuser / Rebirth</span>
+            <span id="house-badge" class="hidden bg-rose-500 text-white text-xs px-1.5 py-0.5 rounded-full">!</span>
+        </button>
+        <button id="shop-btn" type="button" class="btn-bounce bg-gradient-to-b from-indigo-500 to-indigo-600 text-white rounded-2xl px-4 py-2.5 font-bold text-sm sm:text-base border-2 border-indigo-300 shadow-xl flex items-center gap-2 cursor-pointer">
+            <span class="text-xl">👥</span>
+            <span>Personal & Upgrades</span>
+            <span id="shop-badge" class="hidden bg-rose-500 text-white text-xs px-1.5 py-0.5 rounded-full">!</span>
+        </button>
+    </div>
+
+    <!-- Toast-Benachrichtigung -->
+    <div id="toast" class="hidden fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white px-5 py-2.5 rounded-full font-semibold text-sm sm:text-base shadow-xl z-40 pointer-events-none whitespace-nowrap">
+        Hinweis
+    </div>
+
+    <!-- Modal: Personal & Upgrades -->
+    <div id="shop-modal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border-4 border-indigo-200 overflow-hidden flex flex-col max-h-[86vh]">
+            <div class="bg-gradient-to-r from-indigo-500 to-sky-500 p-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">👥</span>
+                    <h2 class="text-xl font-bold">Personal & Upgrades</h2>
+                </div>
+                <button id="close-shop-btn" type="button" class="btn-bounce bg-white/25 hover:bg-white/35 w-9 h-9 rounded-full font-bold text-lg flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+            <div id="shop-items" class="custom-scroll p-4 space-y-3 overflow-y-auto flex-1 bg-slate-50">
+                <!-- Dynamisch gefüllt -->
+            </div>
+            <div class="p-3 bg-white border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                <span>Wird automatisch gespeichert</span>
+                <button id="reset-btn" type="button" class="text-rose-500 hover:text-rose-700 font-bold underline cursor-pointer">Spielstand zurücksetzen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Krankenhäuser & Rebirth -->
+    <div id="houses-modal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border-4 border-amber-200 overflow-hidden flex flex-col max-h-[86vh]">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-500 p-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🏙️</span>
+                    <h2 class="text-xl font-bold">Krankenhäuser & Rebirth</h2>
+                </div>
+                <button id="close-houses-btn" type="button" class="btn-bounce bg-white/25 hover:bg-white/35 w-9 h-9 rounded-full font-bold text-lg flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+            <div id="houses-list" class="custom-scroll p-4 space-y-3 overflow-y-auto flex-1 bg-slate-50">
+                <!-- Dynamisch gefüllt -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Startbildschirm -->
+    <div id="start-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-100">
+        <div class="float-anim text-7xl sm:text-8xl mb-3 drop-shadow-md">🏥</div>
+        <h1 class="text-4xl sm:text-5xl font-bold text-slate-800 text-center drop-shadow-sm mb-2">
+            Meine Traum-Klinik
+        </h1>
+        <p class="text-slate-600 text-center max-w-md text-base sm:text-lg mb-7">
+            Starte in der <b>Dorfpraxis</b>, baue Betten, stelle Ärzte, Krankenschwestern & Rezeptionisten ein, erweitere zur <b>Uniklinik</b> und nutze <b>Rebirth</b>!
+        </p>
+        <button id="play-btn" type="button" class="play-pulse btn-bounce bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white font-bold text-2xl px-10 py-4 rounded-full border-4 border-white shadow-xl cursor-pointer">
+            ▶ Jetzt Spielen
+        </button>
+        <div class="mt-7 flex flex-wrap justify-center gap-2.5 text-xs sm:text-sm text-slate-700 font-semibold">
+            <span class="bg-white/90 px-3 py-1.5 rounded-full shadow-sm">🕹️ Dynamischer Joystick & WASD</span>
+            <span class="bg-white/90 px-3 py-1.5 rounded-full shadow-sm">🏢 3 Krankenhäuser</span>
+            <span class="bg-white/90 px-3 py-1.5 rounded-full shadow-sm">🏆 Rebirth-System</span>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ============================================================
+            // SOUND-SYSTEM (Web Audio API, keine externen Dateien)
+            // ============================================================
+            class SoundFX {
+                constructor() {
+                    this.ctx = null;
+                    this.muted = false;
+                }
+                init() {
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) this.ctx = new AudioCtx();
+                        }
+                        if (this.ctx && this.ctx.state === 'suspended') {
+                            this.ctx.resume().catch(() => {});
+                        }
+                    } catch (e) {}
+                }
+                tone(freq, type, duration, gainVal, slideTo) {
+                    if (this.muted || !this.ctx) return;
+                    try {
+                        const now = this.ctx.currentTime;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = type || 'sine';
+                        osc.frequency.setValueAtTime(freq, now);
+                        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+                        gain.gain.setValueAtTime(gainVal || 0.08, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + duration);
+                    } catch (e) {}
+                }
+                coin() {
+                    this.tone(987, 'triangle', 0.08, 0.09);
+                    setTimeout(() => this.tone(1318, 'triangle', 0.14, 0.11), 50);
+                }
+                heal() {
+                    this.tone(523, 'sine', 0.09, 0.09);
+                    setTimeout(() => this.tone(659, 'sine', 0.09, 0.09), 60);
+                    setTimeout(() => this.tone(784, 'sine', 0.18, 0.11), 120);
+                }
+                pickup() {
+                    this.tone(360, 'sine', 0.07, 0.08, 560);
+                }
+                build() {
+                    this.tone(440, 'triangle', 0.09, 0.1);
+                    setTimeout(() => this.tone(554, 'triangle', 0.09, 0.1), 65);
+                    setTimeout(() => this.tone(659, 'triangle', 0.12, 0.11), 130);
+                    setTimeout(() => this.tone(880, 'triangle', 0.22, 0.12), 195);
+                }
+                rebirth() {
+                    [523, 659, 784, 987, 1046, 1318].forEach((n, i) => {
+                        setTimeout(() => this.tone(n, 'triangle', 0.25, 0.12), i * 80);
+                    });
+                }
+            }
+            const sfx = new SoundFX();
+
+            // ============================================================
+            // KONFIGURATION: 3 KRANKENHÄUSER
+            // ============================================================
+            const HOSPITALS = [
+                {
+                    id: 0,
+                    name: 'Dorfpraxis',
+                    icon: '🏡',
+                    unlockCost: 0,
+                    incomeBase: 1,
+                    theme: 'wood',
+                    bgOuter: '#86efac',
+                    floorBase: '#f5e6d3',
+                    floorLine: '#e7d0b5',
+                    wallColor: '#78350f',
+                    desc: 'Gemütliche Start-Praxis mit warmem Holzparkett.',
+                    worldW: 1000,
+                    worldH: 640,
+                    reception: { x: 45, y: 110, w: 190, h: 420 },
+                    seats: [
+                        { x: 110, y: 195 },
+                        { x: 110, y: 295 },
+                        { x: 110, y: 395 },
+                        { x: 110, y: 485 }
+                    ],
+                    beds: [
+                        { key: 'h0_b1', x: 350, y: 200, w: 132, h: 86, label: 'Bett 1', cost: 0 },
+                        { key: 'h0_b2', x: 560, y: 200, w: 132, h: 86, label: 'Bett 2', cost: 110 },
+                        { key: 'h0_b3', x: 455, y: 390, w: 132, h: 86, label: 'Bett 3', cost: 260 }
+                    ]
+                },
+                {
+                    id: 1,
+                    name: 'Stadtklinik',
+                    icon: '🏥',
+                    unlockCost: 750,
+                    incomeBase: 2.2,
+                    theme: 'tile',
+                    bgOuter: '#93c5fd',
+                    floorBase: '#f1f5f9',
+                    floorLine: '#cbd5e1',
+                    wallColor: '#334155',
+                    desc: 'Moderne Klinik mit Fliesenboden und bis zu 5 Betten.',
+                    worldW: 1100,
+                    worldH: 680,
+                    reception: { x: 45, y: 100, w: 190, h: 480 },
+                    seats: [
+                        { x: 110, y: 185 },
+                        { x: 110, y: 270 },
+                        { x: 110, y: 355 },
+                        { x: 110, y: 440 },
+                        { x: 110, y: 525 }
+                    ],
+                    beds: [
+                        { key: 'h1_b1', x: 325, y: 185, w: 132, h: 86, label: 'Bett 1', cost: 0 },
+                        { key: 'h1_b2', x: 535, y: 185, w: 132, h: 86, label: 'Bett 2', cost: 280 },
+                        { key: 'h1_b3', x: 325, y: 395, w: 132, h: 86, label: 'Bett 3', cost: 420 },
+                        { key: 'h1_b4', x: 535, y: 395, w: 132, h: 86, label: 'Bett 4', cost: 580 },
+                        { key: 'h1_b5', x: 760, y: 290, w: 145, h: 98, label: 'Röntgen', cost: 820, special: 'xray' }
+                    ]
+                },
+                {
+                    id: 2,
+                    name: 'Uniklinik',
+                    icon: '🏛️',
+                    unlockCost: 2800,
+                    incomeBase: 4.5,
+                    theme: 'marble',
+                    bgOuter: '#c4b5fd',
+                    floorBase: '#fafaf9',
+                    floorLine: '#d6d3d1',
+                    wallColor: '#4c1d95',
+                    desc: 'High-Tech Uniklinik mit Marmor-Boden, Röntgen & OP-Saal!',
+                    worldW: 1180,
+                    worldH: 720,
+                    reception: { x: 45, y: 95, w: 195, h: 520 },
+                    seats: [
+                        { x: 112, y: 175 },
+                        { x: 112, y: 255 },
+                        { x: 112, y: 335 },
+                        { x: 112, y: 415 },
+                        { x: 112, y: 495 },
+                        { x: 112, y: 575 }
+                    ],
+                    beds: [
+                        { key: 'h2_b1', x: 310, y: 180, w: 132, h: 86, label: 'Bett 1', cost: 0 },
+                        { key: 'h2_b2', x: 495, y: 180, w: 132, h: 86, label: 'Bett 2', cost: 650 },
+                        { key: 'h2_b3', x: 680, y: 180, w: 132, h: 86, label: 'Bett 3', cost: 950 },
+                        { key: 'h2_b4', x: 310, y: 415, w: 132, h: 86, label: 'Bett 4', cost: 1300 },
+                        { key: 'h2_b5', x: 495, y: 415, w: 132, h: 86, label: 'Bett 5', cost: 1650 },
+                        { key: 'h2_x1', x: 890, y: 185, w: 150, h: 102, label: 'Röntgen', cost: 2100, special: 'xray' },
+                        { key: 'h2_op', x: 890, y: 405, w: 160, h: 110, label: 'OP-Saal', cost: 2700, special: 'op' }
+                    ]
+                }
+            ];
+
+            const REBIRTH_REQ_MONEY = 6500;
+            const SAVE_KEY = 'traum_klinik_v3';
+
+            const DEFAULT_SAVE = {
+                money: 120,
+                healed: 0,
+                rebirthCount: 0,
+                currentHospital: 0,
+                unlockedHospitals: [0],
+                unlockedBeds: { h0_b1: true, h1_b1: true, h2_b1: true },
+                doctors: 0,
+                nurses: 0,
+                receptionists: 0,
+                speedLvl: 1,
+                treatLvl: 1,
+                incomeLvl: 1
+            };
+
+            function loadSave() {
+                try {
+                    const raw = localStorage.getItem(SAVE_KEY);
+                    if (raw) {
+                        const p = JSON.parse(raw);
+                        return {
+                            ...DEFAULT_SAVE,
+                            ...p,
+                            unlockedHospitals: Array.isArray(p.unlockedHospitals) ? p.unlockedHospitals : [0],
+                            unlockedBeds: { ...DEFAULT_SAVE.unlockedBeds, ...(p.unlockedBeds || {}) }
+                        };
+                    }
+                } catch (e) {}
+                return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+            }
+
+            let state = loadSave();
+
+            function saveGame() {
+                try {
+                    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+                } catch (e) {}
+            }
+
+            function getRebirthMulti() {
+                return 1 + state.rebirthCount;
+            }
+
+            function getIncomeMulti() {
+                const h = HOSPITALS[state.currentHospital];
+                return h.incomeBase * getRebirthMulti() * (1 + (state.incomeLvl - 1) * 0.35);
+            }
+
+            // ============================================================
+            // DOM-REFERENZEN
+            // ============================================================
+            const canvas = document.getElementById('game-canvas');
+            const ctx = canvas.getContext('2d');
+            const startScreen = document.getElementById('start-screen');
+            const playBtn = document.getElementById('play-btn');
+            const hud = document.getElementById('hud');
+            const bottomActions = document.getElementById('bottom-actions');
+            const joyBase = document.getElementById('joystick-base');
+            const joyKnob = document.getElementById('joystick-knob');
+            const shopModal = document.getElementById('shop-modal');
+            const housesModal = document.getElementById('houses-modal');
+            const toastEl = document.getElementById('toast');
+
+            // ============================================================
+            // SPIELWELT-VARIABLEN
+            // ============================================================
+            let gameStarted = false;
+            let lastTime = performance.now();
+            let spawnTimer = 1.0;
+
+            let activeSeats = [];
+            let activeBeds = [];
+            let unlockPads = [];
+            let patients = [];
+            let staff = [];
+            let cashStacks = [];
+            let popups = [];
+            let particles = [];
+
+            const player = {
+                x: 340,
+                y: 340,
+                angle: 0,
+                bob: 0,
+                moving: false,
+                carrying: null
+            };
+
+            const ILLNESSES = [
+                { emoji: '🤒', reward: 32, color: '#ef4444' },
+                { emoji: '🤧', reward: 26, color: '#3b82f6' },
+                { emoji: '🤕', reward: 38, color: '#f59e0b' },
+                { emoji: '🦷', reward: 44, color: '#8b5cf6' }
+            ];
+
+            // ============================================================
+            // CANVAS RESIZE
+            // ============================================================
+            function resizeCanvas() {
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+                canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+                canvas.style.width = window.innerWidth + 'px';
+                canvas.style.height = window.innerHeight + 'px';
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            // ============================================================
+            // STEUERUNG: WASD / PFEILTASTEN + DYNAMISCHER JOYSTICK
+            // ============================================================
+            const keys = {};
+            window.addEventListener('keydown', (e) => {
+                const k = e.key.toLowerCase();
+                keys[k] = true;
+                if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
+                    e.preventDefault();
+                }
+            });
+            window.addEventListener('keyup', (e) => {
+                keys[e.key.toLowerCase()] = false;
+            });
+
+            const joystick = {
+                active: false,
+                pointerId: null,
+                startX: 0,
+                startY: 0,
+                dx: 0,
+                dy: 0,
+                maxR: 46
+            };
+
+            function beginJoystick(x, y, id) {
+                joystick.active = true;
+                joystick.pointerId = id;
+                joystick.startX = x;
+                joystick.startY = y;
+                joystick.dx = 0;
+                joystick.dy = 0;
+                joyBase.style.left = x + 'px';
+                joyBase.style.top = y + 'px';
+                joyBase.style.opacity = '1';
+                joyKnob.style.transform = 'translate(0px, 0px)';
+            }
+
+            function moveJoystick(x, y) {
+                let dx = x - joystick.startX;
+                let dy = y - joystick.startY;
+                const d = Math.hypot(dx, dy);
+                if (d > joystick.maxR) {
+                    dx = (dx / d) * joystick.maxR;
+                    dy = (dy / d) * joystick.maxR;
+                }
+                joystick.dx = dx / joystick.maxR;
+                joystick.dy = dy / joystick.maxR;
+                joyKnob.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+            }
+
+            function endJoystick() {
+                joystick.active = false;
+                joystick.pointerId = null;
+                joystick.dx = 0;
+                joystick.dy = 0;
+                joyBase.style.opacity = '0';
+                joyKnob.style.transform = 'translate(0px, 0px)';
+            }
+
+            canvas.addEventListener('pointerdown', (e) => {
+                if (!gameStarted) return;
+                if (!shopModal.classList.contains('hidden') || !housesModal.classList.contains('hidden')) return;
+                e.preventDefault();
+                sfx.init();
+                beginJoystick(e.clientX, e.clientY, e.pointerId);
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!joystick.active || e.pointerId !== joystick.pointerId) return;
+                moveJoystick(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('pointerup', (e) => {
+                if (!joystick.active || e.pointerId !== joystick.pointerId) return;
+                endJoystick();
+            });
+
+            window.addEventListener('pointercancel', (e) => {
+                if (!joystick.active || e.pointerId !== joystick.pointerId) return;
+                endJoystick();
+            });
+
+            // ============================================================
+            // HILFSFUNKTIONEN
+            // ============================================================
+            function dist(ax, ay, bx, by) {
+                return Math.hypot(ax - bx, ay - by);
+            }
+
+            function showToast(msg) {
+                toastEl.textContent = msg;
+                toastEl.classList.remove('hidden');
+                clearTimeout(window._tkToast);
+                window._tkToast = setTimeout(() => {
+                    toastEl.classList.add('hidden');
+                }, 2500);
+            }
+
+            function spawnPopup(x, y, text, color) {
+                popups.push({ x, y, text, color: color || '#059669', life: 1.2 });
+            }
+
+            function spawnParticles(x, y, emojis, count) {
+                for (let i = 0; i < count; i++) {
+                    particles.push({
+                        x, y,
+                        vx: (Math.random() - 0.5) * 180,
+                        vy: -100 - Math.random() * 130,
+                        life: 1,
+                        emoji: emojis[i % emojis.length],
+                        size: 16 + Math.random() * 8
+                    });
+                }
+            }
+
+            function moveTowards(ent, tx, ty, speed, dt) {
+                const dx = tx - ent.x;
+                const dy = ty - ent.y;
+                const d = Math.hypot(dx, dy);
+                if (d > 4) {
+                    ent.x += (dx / d) * speed * dt;
+                    ent.y += (dy / d) * speed * dt;
+                    ent.angle = Math.atan2(dy, dx);
+                    ent.moving = true;
+                    return false;
+                }
+                ent.moving = false;
+                return true;
+            }
+
+            // ============================================================
+            // KRANKENHAUS AUFBAUEN & PERSONAL SYNCHRONISIEREN
+            // ============================================================
+            function syncStaff() {
+                const h = HOSPITALS[state.currentHospital];
+                const hairColors = ['#1e293b', '#451a03', '#92400e', '#b45309'];
+                const countRole = (r) => staff.filter((s) => s.role === r).length;
+
+                while (countRole('doctor') < state.doctors) {
+                    staff.push({
+                        role: 'doctor',
+                        x: h.reception.x + h.reception.w + 90,
+                        y: 260 + Math.random() * 80,
+                        angle: 0, bob: Math.random() * 6, moving: false,
+                        carrying: null,
+                        hair: hairColors[staff.length % hairColors.length]
+                    });
+                }
+                while (countRole('nurse') < state.nurses) {
+                    staff.push({
+                        role: 'nurse',
+                        x: h.reception.x + h.reception.w + 60,
+                        y: 350 + Math.random() * 80,
+                        angle: 0, bob: Math.random() * 6, moving: false,
+                        carrying: null,
+                        hair: hairColors[staff.length % hairColors.length]
+                    });
+                }
+                while (countRole('receptionist') < state.receptionists) {
+                    staff.push({
+                        role: 'receptionist',
+                        x: h.reception.x + h.reception.w / 2 + 20,
+                        y: h.reception.y + 70,
+                        angle: 0, bob: Math.random() * 6, moving: false,
+                        carrying: null,
+                        hair: hairColors[staff.length % hairColors.length]
+                    });
+                }
+            }
+
+            function buildHospitalWorld(hospitalId) {
+                state.currentHospital = hospitalId;
+                const h = HOSPITALS[hospitalId];
+
+                patients = [];
+                cashStacks = [];
+                popups = [];
+                particles = [];
+                player.carrying = null;
+                player.x = h.reception.x + h.reception.w + 90;
+                player.y = h.worldH / 2;
+
+                activeSeats = h.seats.map((s) => ({ x: s.x, y: s.y, occupied: null }));
+                activeBeds = h.beds.map((b) => ({
+                    ...b,
+                    unlocked: !!state.unlockedBeds[b.key] || b.cost === 0,
+                    patient: null,
+                    popScale: 1
+                }));
+
+                unlockPads = activeBeds
+                    .filter((b) => !b.unlocked)
+                    .map((b) => ({
+                        bed: b,
+                        x: b.x + b.w / 2,
+                        y: b.y + b.h / 2,
+                        cost: b.cost,
+                        progress: 0
+                    }));
+
+                syncStaff();
+                updateHUD();
+                saveGame();
+            }
+
+            // ============================================================
+            // PATIENTEN & BEHANDLUNG
+            // ============================================================
+            function spawnPatient() {
+                const freeSeat = activeSeats.find((s) => !s.occupied);
+                if (!freeSeat) return;
+
+                const illness = ILLNESSES[Math.floor(Math.random() * ILLNESSES.length)];
+                const isVip = Math.random() < 0.14;
+                const skins = ['#fde68a', '#f1c27d', '#e0ac69', '#ffdbac'];
+                const hairs = ['#1e293b', '#451a03', '#92400e', '#ca8a04', '#64748b'];
+                const outfits = isVip ? ['#7c3aed'] : ['#2563eb', '#059669', '#ea580c', '#db2777', '#0891b2'];
+
+                const p = {
+                    x: -20,
+                    y: freeSeat.y,
+                    targetX: freeSeat.x,
+                    targetY: freeSeat.y,
+                    seat: freeSeat,
+                    illness,
+                    isVip,
+                    state: 'waiting', // waiting, carried, in_bed, leaving
+                    bed: null,
+                    treatProgress: 0,
+                    skin: skins[Math.floor(Math.random() * skins.length)],
+                    hair: hairs[Math.floor(Math.random() * hairs.length)],
+                    outfit: outfits[Math.floor(Math.random() * outfits.length)],
+                    angle: 0,
+                    bob: Math.random() * 6,
+                    moving: true
+                };
+                freeSeat.occupied = p;
+                patients.push(p);
+            }
+
+            function healPatient(p, bed) {
+                const bx = bed.x + bed.w / 2;
+                const by = bed.y + bed.h / 2;
+                const total = Math.round(p.illness.reward * (p.isVip ? 2.5 : 1) * getIncomeMulti());
+
+                // Direkte Belohnung + fallengelassener magnetischer Geldstapel
+                const stackVal = Math.max(10, Math.round(total * 0.55));
+                const instantVal = Math.max(5, total - stackVal);
+
+                state.money += instantVal;
+                state.healed += 1;
+                spawnPopup(bx, by - 30, '+' + instantVal + '€', '#059669');
+                spawnParticles(bx, by, ['✨', '💚', '⭐'], 6);
+                sfx.heal();
+
+                // Geldstapel neben dem Bett ablegen (magnetisch einsammelbar)
+                if (cashStacks.length < 25) {
+                    cashStacks.push({
+                        x: bx + (Math.random() - 0.5) * 40,
+                        y: by + bed.h / 2 + 24,
+                        amount: stackVal,
+                        bob: Math.random() * 6
+                    });
+                }
+
+                bed.patient = null;
+                bed.popScale = 1.18;
+                p.bed = null;
+                p.state = 'leaving';
+                p.targetX = -50;
+                p.targetY = p.y;
+
+                updateHUD();
+                saveGame();
+            }
+
+            // ============================================================
+            // UPDATE-SCHLEIFE
+            // ============================================================
+            function updatePlayer(dt) {
+                const h = HOSPITALS[state.currentHospital];
+                let ix = 0;
+                let iy = 0;
+
+                if (keys['w'] || keys['arrowup']) iy -= 1;
+                if (keys['s'] || keys['arrowdown']) iy += 1;
+                if (keys['a'] || keys['arrowleft']) ix -= 1;
+                if (keys['d'] || keys['arrowright']) ix += 1;
+
+                if (ix !== 0 || iy !== 0) {
+                    const len = Math.hypot(ix, iy);
+                    ix /= len;
+                    iy /= len;
+                } else if (joystick.active) {
+                    ix = joystick.dx;
+                    iy = joystick.dy;
+                }
+
+                const speed = 220 + (state.speedLvl - 1) * 32;
+                player.x = Math.max(36, Math.min(h.worldW - 36, player.x + ix * speed * dt));
+                player.y = Math.max(36, Math.min(h.worldH - 36, player.y + iy * speed * dt));
+
+                if (Math.hypot(ix, iy) > 0.08) {
+                    player.moving = true;
+                    player.angle = Math.atan2(iy, ix);
+                    player.bob += dt * 14;
+                } else {
+                    player.moving = false;
+                }
+
+                // Magnetische Geldstapel einsammeln
+                for (let i = cashStacks.length - 1; i >= 0; i--) {
+                    const c = cashStacks[i];
+                    c.bob += dt * 5;
+                    const d = dist(player.x, player.y, c.x, c.y);
+                    if (d < 130) {
+                        const pull = 390 * dt;
+                        c.x += ((player.x - c.x) / Math.max(1, d)) * pull;
+                        c.y += ((player.y - c.y) / Math.max(1, d)) * pull;
+                    }
+                    if (d < 34) {
+                        state.money += c.amount;
+                        spawnPopup(c.x, c.y - 20, '+' + c.amount + '€', '#047857');
+                        sfx.coin();
+                        cashStacks.splice(i, 1);
+                        updateHUD();
+                        saveGame();
+                    }
+                }
+
+                // Neue Betten auf Boden-Feldern freischalten
+                for (let i = unlockPads.length - 1; i >= 0; i--) {
+                    const pad = unlockPads[i];
+                    if (dist(player.x, player.y, pad.x, pad.y) < 62 && state.money >= pad.cost) {
+                        pad.progress += dt * 1.45;
+                        if (pad.progress >= 1) {
+                            state.money -= pad.cost;
+                            pad.bed.unlocked = true;
+                            pad.bed.popScale = 1.32;
+                            state.unlockedBeds[pad.bed.key] = true;
+                            unlockPads.splice(i, 1);
+                            spawnParticles(pad.x, pad.y, ['🎉', '✨', '🏥'], 10);
+                            showToast('✅ ' + pad.bed.label + ' freigeschaltet!');
+                            sfx.build();
+                            updateHUD();
+                            saveGame();
+                        }
+                    } else {
+                        pad.progress = Math.max(0, pad.progress - dt * 2.5);
+                    }
+                }
+
+                // Wartenden Patienten aufnehmen
+                if (!player.carrying) {
+                    const freeBed = activeBeds.find((b) => b.unlocked && !b.patient);
+                    if (freeBed) {
+                        for (const p of patients) {
+                            if (p.state === 'waiting' && dist(player.x, player.y, p.x, p.y) < 58) {
+                                player.carrying = p;
+                                p.state = 'carried';
+                                if (p.seat) {
+                                    p.seat.occupied = null;
+                                    p.seat = null;
+                                }
+                                sfx.pickup();
+                                break;
+                            }
+                        }
+                    }
+                } else {
+                    const p = player.carrying;
+                    p.x = player.x + Math.cos(player.angle + Math.PI) * 14;
+                    p.y = player.y + Math.sin(player.angle + Math.PI) * 14 - 16;
+                    p.angle = player.angle;
+
+                    for (const bed of activeBeds) {
+                        if (!bed.unlocked || bed.patient) continue;
+                        if (dist(player.x, player.y, bed.x + bed.w / 2, bed.y + bed.h / 2) < 82) {
+                            bed.patient = p;
+                            p.bed = bed;
+                            p.state = 'in_bed';
+                            p.x = bed.x + bed.w / 2;
+                            p.y = bed.y + bed.h / 2;
+                            player.carrying = null;
+                            sfx.pickup();
+                            break;
+                        }
+                    }
+                }
+
+                // Patienten im Bett behandeln
+                const treatRate = 0.72 + (state.treatLvl - 1) * 0.28;
+                for (const bed of activeBeds) {
+                    if (!bed.unlocked) continue;
+                    bed.popScale += (1 - bed.popScale) * Math.min(1, dt * 8);
+                    if (bed.patient && dist(player.x, player.y, bed.x + bed.w / 2, bed.y + bed.h / 2) < 92) {
+                        bed.patient.treatProgress += dt * treatRate;
+                        if (bed.patient.treatProgress >= 1) {
+                            healPatient(bed.patient, bed);
+                        }
+                    }
+                }
+            }
+
+            function updateStaff(dt) {
+                for (const s of staff) {
+                    if (s.moving) s.bob += dt * 11;
+
+                    if (s.role === 'receptionist') {
+                        // Sammelt herumliegende Geldstapel ein & beschleunigt Patientennachschub
+                        if (cashStacks.length > 0) {
+                            const c = cashStacks[0];
+                            if (moveTowards(s, c.x, c.y, 150, dt)) {
+                                state.money += c.amount;
+                                spawnPopup(c.x, c.y - 20, '+' + c.amount + '€', '#047857');
+                                sfx.coin();
+                                cashStacks.shift();
+                                updateHUD();
+                                saveGame();
+                            }
+                        } else {
+                            const h = HOSPITALS[state.currentHospital];
+                            moveTowards(s, h.reception.x + h.reception.w / 2 + 25, h.reception.y + 70, 110, dt);
+                        }
+                        continue;
+                    }
+
+                    if (s.role === 'doctor') {
+                        // Behandelt Patienten in Betten automatisch
+                        const bed = activeBeds.find((b) => b.unlocked && b.patient);
+                        if (bed) {
+                            if (moveTowards(s, bed.x + bed.w / 2, bed.y + bed.h / 2 + 44, 150, dt)) {
+                                bed.patient.treatProgress += dt * 0.65;
+                                if (bed.patient.treatProgress >= 1) {
+                                    healPatient(bed.patient, bed);
+                                }
+                            }
+                        } else {
+                            s.moving = false;
+                        }
+                        continue;
+                    }
+
+                    if (s.role === 'nurse') {
+                        // Trägt wartende Patienten in freie Betten
+                        if (!s.carrying) {
+                            const freeBed = activeBeds.find((b) => b.unlocked && !b.patient);
+                            const waiting = freeBed ? patients.find((p) => p.state === 'waiting') : null;
+                            if (waiting) {
+                                if (moveTowards(s, waiting.x, waiting.y, 165, dt)) {
+                                    s.carrying = waiting;
+                                    waiting.state = 'carried';
+                                    if (waiting.seat) {
+                                        waiting.seat.occupied = null;
+                                        waiting.seat = null;
+                                    }
+                                }
+                            } else {
+                                s.moving = false;
+                            }
+                        } else {
+                            const p = s.carrying;
+                            p.x = s.x;
+                            p.y = s.y - 16;
+                            const freeBed = activeBeds.find((b) => b.unlocked && !b.patient);
+                            if (freeBed) {
+                                if (moveTowards(s, freeBed.x + freeBed.w / 2, freeBed.y + freeBed.h / 2, 165, dt)) {
+                                    freeBed.patient = p;
+                                    p.bed = freeBed;
+                                    p.state = 'in_bed';
+                                    p.x = freeBed.x + freeBed.w / 2;
+                                    p.y = freeBed.y + freeBed.h / 2;
+                                    s.carrying = null;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            function updatePatients(dt) {
+                spawnTimer -= dt;
+                if (spawnTimer <= 0) {
+                    spawnPatient();
+                    const recBonus = state.receptionists * 0.6;
+                    spawnTimer = Math.max(1.3, 3.2 - state.currentHospital * 0.4 - recBonus);
+                }
+
+                for (let i = patients.length - 1; i >= 0; i--) {
+                    const p = patients[i];
+                    if (p.moving) p.bob += dt * 7;
+                    if (p.state === 'waiting') {
+                        moveTowards(p, p.targetX, p.targetY, 130, dt);
+                    } else if (p.state === 'leaving') {
+                        moveTowards(p, p.targetX, p.targetY, 170, dt);
+                        if (p.x < -30) patients.splice(i, 1);
+                    }
+                }
+            }
+
+            function updateFX(dt) {
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const m = particles[i];
+                    m.x += m.vx * dt;
+                    m.y += m.vy * dt;
+                    m.vy += 290 * dt;
+                    m.life -= dt * 1.15;
+                    if (m.life <= 0) particles.splice(i, 1);
+                }
+                for (let i = popups.length - 1; i >= 0; i--) {
+                    const pop = popups[i];
+                    pop.y -= 42 * dt;
+                    pop.life -= dt;
+                    if (pop.life <= 0) popups.splice(i, 1);
+                }
+            }
+
+            // ============================================================
+            // 2.5D ZEICHNEN (FIGUREN, BETTEN, BÖDEN)
+            // ============================================================
+            function roundRect(x, y, w, h, r, fill, stroke, lw) {
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, r);
+                if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+                if (stroke && lw > 0) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+            }
+
+            function drawCharacter(x, y, opts) {
+                const {
+                    angle = 0, bob = 0, moving = false,
+                    skin = '#fde68a', hair = '#1e293b', outfit = '#ffffff',
+                    role = 'patient', isVip = false, carrying = false
+                } = opts;
+
+                const bounce = moving ? Math.abs(Math.sin(bob)) * 4 : Math.sin(performance.now() * 0.004) * 1.2;
+                const legSwing = moving ? Math.sin(bob) * 5 : 0;
+                const armSwing = carrying ? -7 : (moving ? Math.sin(bob) * 5 : 0);
+
+                ctx.save();
+                ctx.translate(x, y);
+
+                // Schatten
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+                ctx.beginPath();
+                ctx.ellipse(0, 19, 18, 9, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.translate(0, -bounce);
+
+                // Beine
+                ctx.fillStyle = '#334155';
+                roundRect(-10, 11 + legSwing * 0.5, 7, 10, 3, '#334155');
+                roundRect(3, 11 - legSwing * 0.5, 7, 10, 3, '#334155');
+
+                // Arme
+                ctx.fillStyle = skin;
+                ctx.beginPath();
+                ctx.arc(-16, 2 + armSwing, 5.5, 0, Math.PI * 2);
+                ctx.arc(16, 2 + (carrying ? -7 : -armSwing), 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Oberkörper
+                roundRect(-15, -6, 30, 21, 10, outfit, (role === 'player' || role === 'doctor') ? '#cbd5e1' : 'rgba(0,0,0,0.12)', 2);
+
+                // Rollen-Details
+                if (role === 'player' || role === 'doctor') {
+                    ctx.fillStyle = role === 'player' ? '#0284c7' : '#059669';
+                    ctx.beginPath();
+                    ctx.moveTo(-6, -6); ctx.lineTo(6, -6); ctx.lineTo(0, 6); ctx.closePath();
+                    ctx.fill();
+                    // Stethoskop
+                    ctx.strokeStyle = '#334155';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.arc(0, -1, 7.5, 0.15, Math.PI - 0.15);
+                    ctx.stroke();
+                } else if (role === 'nurse') {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(-2, 1, 4, 10);
+                    ctx.fillRect(-5, 4, 10, 4);
+                } else if (role === 'receptionist') {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.fillRect(-2, -4, 4, 12);
+                }
+
+                // Kopf
+                ctx.fillStyle = skin;
+                ctx.beginPath();
+                ctx.arc(0, -14, 13, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Haare
+                ctx.fillStyle = hair;
+                ctx.beginPath();
+                ctx.arc(0, -16, 13.3, Math.PI, Math.PI * 2);
+                ctx.fill();
+
+                // Augen
+                const ex = Math.cos(angle) * 2.5;
+                const ey = Math.sin(angle) * 1.4;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(-4.5 + ex, -12 + ey, 1.8, 0, Math.PI * 2);
+                ctx.arc(4.5 + ex, -12 + ey, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Kappe / Krone
+                if (role === 'nurse' || role === 'player') {
+                    roundRect(-8, -30, 16, 7, 3, '#ffffff', '#cbd5e1', 1.2);
+                    ctx.fillStyle = role === 'player' ? '#0ea5e9' : '#ef4444';
+                    ctx.fillRect(-1.2, -29, 2.4, 5);
+                    ctx.fillRect(-3, -27.5, 6, 2);
+                } else if (isVip) {
+                    ctx.font = '18px Fredoka';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('👑', 0, -29);
+                }
+
+                ctx.restore();
+            }
+
+            function render() {
+                const h = HOSPITALS[state.currentHospital];
+                const dpr = window.devicePixelRatio || 1;
+                const vw = canvas.width / dpr;
+                const vh = canvas.height / dpr;
+
+                ctx.save();
+                ctx.scale(dpr, dpr);
+
+                // Außen-Hintergrund
+                ctx.fillStyle = h.bgOuter;
+                ctx.fillRect(0, 0, vw, vh);
+
+                const scale = Math.min(vw / h.worldW, vh / h.worldH);
+                const offsetX = (vw - h.worldW * scale) / 2;
+                const offsetY = (vh - h.worldH * scale) / 2;
+                ctx.translate(offsetX, offsetY);
+                ctx.scale(scale, scale);
+
+                // Klinik-Boden
+                roundRect(14, 14, h.worldW - 28, h.worldH - 28, 30, h.floorBase, h.wallColor, 10);
+
+                // Bodenmuster
+                ctx.strokeStyle = h.floorLine;
+                ctx.lineWidth = 2;
+                if (h.theme === 'wood') {
+                    for (let y = 52; y < h.worldH - 24; y += 36) {
+                        ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(h.worldW - 20, y); ctx.stroke();
+                    }
+                } else {
+                    const step = h.theme === 'marble' ? 72 : 56;
+                    for (let x = 20; x < h.worldW - 20; x += step) {
+                        ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, h.worldH - 20); ctx.stroke();
+                    }
+                    for (let y = 20; y < h.worldH - 20; y += step) {
+                        ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(h.worldW - 20, y); ctx.stroke();
+                    }
+                }
+
+                // Wartezimmer / Rezeption
+                roundRect(h.reception.x, h.reception.y, h.reception.w, h.reception.h, 22, 'rgba(254, 249, 195, 0.92)', '#eab308', 4);
+                ctx.fillStyle = '#a16207';
+                ctx.font = '700 15px Fredoka';
+                ctx.textAlign = 'center';
+                ctx.fillText('REZEPTION', h.reception.x + h.reception.w / 2, h.reception.y + 30);
+
+                for (const s of activeSeats) {
+                    roundRect(s.x - 28, s.y - 18, 56, 36, 10, '#fef08a', '#ca8a04', 2);
+                }
+
+                // Freigeschaltete Betten
+                for (const bed of activeBeds) {
+                    if (!bed.unlocked) continue;
+                    ctx.save();
+                    ctx.translate(bed.x + bed.w / 2, bed.y + bed.h / 2);
+                    ctx.scale(bed.popScale, bed.popScale);
+                    const fill = bed.special === 'xray' ? '#ede9fe' : bed.special === 'op' ? '#fce7f3' : '#e0f2fe';
+                    const border = bed.special === 'xray' ? '#8b5cf6' : bed.special === 'op' ? '#ec4899' : '#0ea5e9';
+                    roundRect(-bed.w / 2, -bed.h / 2, bed.w, bed.h, 18, fill, border, 4);
+                    roundRect(-bed.w / 2 + 10, -bed.h / 2 + 12, 28, bed.h - 24, 8, '#ffffff');
+                    ctx.fillStyle = border;
+                    ctx.font = '700 14px Fredoka';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(bed.label, 0, -bed.h / 2 - 8);
+                    ctx.restore();
+                }
+
+                // Kauf-Felder auf dem Boden
+                for (const pad of unlockPads) {
+                    const canAfford = state.money >= pad.cost;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(pad.x, pad.y, 48, 0, Math.PI * 2);
+                    ctx.fillStyle = canAfford ? 'rgba(16, 185, 129, 0.28)' : 'rgba(100, 116, 139, 0.2)';
+                    ctx.fill();
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = canAfford ? '#10b981' : '#94a3b8';
+                    ctx.stroke();
+
+                    if (pad.progress > 0) {
+                        ctx.beginPath();
+                        ctx.arc(pad.x, pad.y, 48, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pad.progress);
+                        ctx.strokeStyle = '#059669';
+                        ctx.lineWidth = 9;
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = canAfford ? '#065f46' : '#475569';
+                    ctx.font = '700 14px Fredoka';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(pad.bed.label, pad.x, pad.y - 4);
+                    ctx.fillText(pad.cost + '€', pad.x, pad.y + 16);
+                    ctx.restore();
+                }
+
+                // Magnetische Geldstapel
+                for (const c of cashStacks) {
+                    ctx.font = '26px Fredoka';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('💵', c.x, c.y + Math.sin(c.bob) * 3);
+                }
+
+                // Patienten
+                for (const p of patients) {
+                    drawCharacter(p.x, p.y, {
+                        angle: p.angle, bob: p.bob, moving: p.moving,
+                        skin: p.skin, hair: p.hair, outfit: p.outfit,
+                        role: 'patient', isVip: p.isVip
+                    });
+                    if (p.state === 'waiting' || p.state === 'in_bed') {
+                        const by = p.y - (p.isVip ? 56 : 44);
+                        roundRect(p.x - 19, by - 15, 38, 28, 12, '#ffffff', p.illness.color, 2.5);
+                        ctx.font = '17px Fredoka';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(p.illness.emoji, p.x, by + 5);
+                    }
+                    if (p.state === 'in_bed' && p.treatProgress > 0) {
+                        roundRect(p.x - 24, p.y + 24, 48, 8, 4, '#e2e8f0', '#0284c7', 1.5);
+                        roundRect(p.x - 24, p.y + 24, 48 * Math.min(1, p.treatProgress), 8, 4, '#10b981');
+                    }
+                }
+
+                // Personal
+                for (const s of staff) {
+                    const outfit = s.role === 'doctor' ? '#ffffff' : s.role === 'nurse' ? '#f472b6' : '#6366f1';
+                    drawCharacter(s.x, s.y, {
+                        angle: s.angle, bob: s.bob, moving: s.moving,
+                        skin: '#fde68a', hair: s.hair, outfit,
+                        role: s.role, carrying: !!s.carrying
+                    });
+                }
+
+                // Spieler (Chefarzt)
+                drawCharacter(player.x, player.y, {
+                    angle: player.angle, bob: player.bob, moving: player.moving,
+                    skin: '#ffdbac', hair: '#451a03', outfit: '#ffffff',
+                    role: 'player', carrying: !!player.carrying
+                });
+
+                // Partikel & Pop-ups
+                for (const m of particles) {
+                    ctx.globalAlpha = Math.max(0, m.life);
+                    ctx.font = m.size + 'px Fredoka';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(m.emoji, m.x, m.y);
+                }
+                for (const pop of popups) {
+                    ctx.globalAlpha = Math.max(0, pop.life);
+                    ctx.font = '700 20px Fredoka';
+                    ctx.textAlign = 'center';
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 4;
+                    ctx.strokeText(pop.text, pop.x, pop.y);
+                    ctx.fillStyle = pop.color;
+                    ctx.fillText(pop.text, pop.x, pop.y);
+                }
+                ctx.globalAlpha = 1;
+                ctx.restore();
+            }
+
+            // ============================================================
+            // HUD & MENÜS
+            // ============================================================
+            function getShopItems() {
+                return [
+                    { icon: '👨‍⚕️', name: 'Arzt einstellen', desc: 'Aktiv: ' + state.doctors + ' (behandelt Patienten automatisch)', cost: 140 + state.doctors * 160, maxed: state.doctors >= 4, buy: () => { state.doctors++; syncStaff(); showToast('👨‍⚕️ Arzt eingestellt!'); } },
+                    { icon: '👩‍⚕️', name: 'Krankenschwester', desc: 'Aktiv: ' + state.nurses + ' (trägt Patienten in freie Betten)', cost: 120 + state.nurses * 140, maxed: state.nurses >= 4, buy: () => { state.nurses++; syncStaff(); showToast('👩‍⚕️ Krankenschwester eingestellt!'); } },
+                    { icon: '🧑‍💼', name: 'Rezeptionist', desc: 'Aktiv: ' + state.receptionists + ' (kassiert Geld & mehr Patienten)', cost: 110 + state.receptionists * 130, maxed: state.receptionists >= 2, buy: () => { state.receptionists++; syncStaff(); showToast('🧑‍💼 Rezeptionist eingestellt!'); } },
+                    { icon: '👟', name: 'Laufgeschwindigkeit', desc: 'Stufe ' + state.speedLvl, cost: 60 * state.speedLvl, maxed: state.speedLvl >= 8, buy: () => { state.speedLvl++; showToast('👟 Schneller unterwegs!'); } },
+                    { icon: '⚡', name: 'Behandlungstempo', desc: 'Stufe ' + state.treatLvl, cost: 75 * state.treatLvl, maxed: state.treatLvl >= 8, buy: () => { state.treatLvl++; showToast('⚡ Schnellere Heilung!'); } },
+                    { icon: '💰', name: 'Einkommens-Upgrade', desc: 'Stufe ' + state.incomeLvl + ' (+35% pro Stufe)', cost: 100 * state.incomeLvl, maxed: state.incomeLvl >= 10, buy: () => { state.incomeLvl++; showToast('💰 Mehr Geld pro Patient!'); } }
+                ];
+            }
+
+            function updateHUD() {
+                const h = HOSPITALS[state.currentHospital];
+                document.getElementById('money-text').textContent = state.money + '€';
+                document.getElementById('multi-text').textContent = 'x' + getRebirthMulti();
+                document.getElementById('healed-text').textContent = state.healed;
+                document.getElementById('hospital-icon').textContent = h.icon;
+                document.getElementById('hospital-name').textContent = h.name;
+
+                const nextGoal = state.currentHospital < 2 ? HOSPITALS[state.currentHospital + 1].unlockCost : REBIRTH_REQ_MONEY;
+                document.getElementById('progress-bar').style.width = Math.min(100, (state.money / nextGoal) * 100) + '%';
+
+                const canShop = getShopItems().some((u) => !u.maxed && state.money >= u.cost);
+                document.getElementById('shop-badge').classList.toggle('hidden', !canShop);
+
+                const canRebirth = state.unlockedHospitals.includes(2) && state.money >= REBIRTH_REQ_MONEY;
+                const canHouse = HOSPITALS.some((hh) => !state.unlockedHospitals.includes(hh.id) && state.money >= hh.unlockCost) || canRebirth;
+                document.getElementById('house-badge').classList.toggle('hidden', !canHouse);
+                document.getElementById('houses-btn').classList.toggle('rebirth-ready', canRebirth);
+            }
+
+            function renderShop() {
+                const box = document.getElementById('shop-items');
+                box.innerHTML = '';
+                getShopItems().forEach((u) => {
+                    const ok = !u.maxed && state.money >= u.cost;
+                    const row = document.createElement('div');
+                    row.className = 'bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex items-center justify-between gap-3';
+                    row.innerHTML =
+                        '<div class="flex items-center gap-3">' +
+                        '<div class="w-11 h-11 rounded-xl bg-indigo-50 flex items-center justify-center text-2xl">' + u.icon + '</div>' +
+                        '<div><div class="font-bold text-slate-800 text-sm sm:text-base">' + u.name + '</div>' +
+                        '<div class="text-xs text-slate-500">' + u.desc + '</div></div></div>' +
+                        '<button type="button" class="btn-bounce px-3.5 py-2 rounded-xl font-bold text-sm ' +
+                        (u.maxed ? 'bg-slate-200 text-slate-500' : ok ? 'bg-emerald-500 text-white shadow cursor-pointer' : 'bg-slate-100 text-slate-400') +
+                        '">' + (u.maxed ? 'MAX' : u.cost + '€') + '</button>';
+
+                    if (!u.maxed) {
+                        row.querySelector('button').addEventListener('click', () => {
+                            if (state.money >= u.cost) {
+                                state.money -= u.cost;
+                                u.buy();
+                                sfx.build();
+                                saveGame();
+                                updateHUD();
+                                renderShop();
+                            }
+                        });
+                    }
+                    box.appendChild(row);
+                });
+            }
+
+            function renderHouses() {
+                const box = document.getElementById('houses-list');
+                box.innerHTML = '';
+
+                HOSPITALS.forEach((h) => {
+                    const unlocked = state.unlockedHospitals.includes(h.id);
+                    const active = state.currentHospital === h.id;
+                    const canBuy = !unlocked && state.money >= h.unlockCost;
+                    const row = document.createElement('div');
+                    row.className = 'rounded-2xl p-3.5 border-2 flex items-center justify-between gap-3 ' + (active ? 'bg-sky-50 border-sky-400' : 'bg-white border-slate-200');
+                    row.innerHTML =
+                        '<div class="flex items-center gap-3">' +
+                        '<div class="text-3xl">' + h.icon + '</div>' +
+                        '<div><div class="font-bold text-slate-800">' + h.name + ' <span class="text-xs text-emerald-600">(' + h.incomeBase + 'x Geld)</span></div>' +
+                        '<div class="text-xs text-slate-500">' + h.desc + '</div></div></div>' +
+                        '<button type="button" class="btn-bounce px-3.5 py-2 rounded-xl font-bold text-sm whitespace-nowrap ' +
+                        (active ? 'bg-sky-500 text-white' : unlocked ? 'bg-indigo-500 text-white cursor-pointer' : canBuy ? 'bg-emerald-500 text-white shadow cursor-pointer' : 'bg-slate-100 text-slate-400') +
+                        '">' + (active ? 'Aktiv' : unlocked ? 'Wechseln' : h.unlockCost + '€') + '</button>';
+
+                    row.querySelector('button').addEventListener('click', () => {
+                        if (active) return;
+                        if (unlocked) {
+                            buildHospitalWorld(h.id);
+                            showToast(h.icon + ' Willkommen in: ' + h.name + '!');
+                            housesModal.classList.add('hidden');
+                        } else if (state.money >= h.unlockCost) {
+                            state.money -= h.unlockCost;
+                            state.unlockedHospitals.push(h.id);
+                            buildHospitalWorld(h.id);
+                            sfx.build();
+                            showToast('🎉 ' + h.name + ' freigeschaltet!');
+                            housesModal.classList.add('hidden');
+                        }
+                    });
+                    box.appendChild(row);
+                });
+
+                // Rebirth-Karte
+                const canRebirth = state.unlockedHospitals.includes(2) && state.money >= REBIRTH_REQ_MONEY;
+                const rb = document.createElement('div');
+                rb.className = 'mt-3 rounded-2xl p-4 bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-400';
+                rb.innerHTML =
+                    '<div class="flex items-center justify-between gap-3">' +
+                    '<div><div class="font-bold text-amber-800 text-base">🏆 Rebirth-System</div>' +
+                    '<div class="text-xs text-amber-700 mt-0.5">Setzt Fortschritt zurück für dauerhaften Bonus: <b>x' + getRebirthMulti() + '</b> → <b>x' + (getRebirthMulti() + 1) + '</b></div>' +
+                    '<div class="text-xs font-semibold text-amber-900 mt-1">Voraussetzung: Uniklinik + ' + REBIRTH_REQ_MONEY + '€</div></div>' +
+                    '<button id="do-rebirth-btn" type="button" class="btn-bounce px-4 py-2.5 rounded-xl font-bold text-sm ' +
+                    (canRebirth ? 'bg-gradient-to-b from-amber-400 to-orange-500 text-white shadow-lg cursor-pointer' : 'bg-amber-200/70 text-amber-700 cursor-not-allowed') +
+                    '">REBIRTH</button></div>';
+
+                rb.querySelector('#do-rebirth-btn').addEventListener('click', () => {
+                    if (!canRebirth) return;
+                    state.rebirthCount += 1;
+                    state.money = 120;
+                    state.currentHospital = 0;
+                    state.unlockedHospitals = [0];
+                    state.unlockedBeds = { h0_b1: true, h1_b1: true, h2_b1: true };
+                    state.doctors = 0;
+                    state.nurses = 0;
+                    state.receptionists = 0;
+                    state.speedLvl = 1;
+                    state.treatLvl = 1;
+                    state.incomeLvl = 1;
+                    staff = [];
+                    buildHospitalWorld(0);
+                    sfx.rebirth();
+                    showToast('🏆 REBIRTH! Jetzt dauerhaft x' + getRebirthMulti() + ' Einkommen!');
+                    housesModal.classList.add('hidden');
+                });
+                box.appendChild(rb);
+            }
+
+            // ============================================================
+            // EVENT-LISTENER (START, MENÜS, RESET)
+            // ============================================================
+            function startGame() {
+                if (gameStarted) return;
+                sfx.init();
+                gameStarted = true;
+                startScreen.style.display = 'none';
+                startScreen.classList.add('hidden');
+                hud.classList.remove('hidden');
+                bottomActions.classList.remove('hidden');
+                buildHospitalWorld(state.currentHospital);
+                spawnPatient();
+            }
+
+            playBtn.addEventListener('click', startGame);
+            playBtn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                startGame();
+            });
+
+            document.getElementById('shop-btn').addEventListener('click', () => {
+                renderShop();
+                shopModal.classList.remove('hidden');
+            });
+            document.getElementById('close-shop-btn').addEventListener('click', () => {
+                shopModal.classList.add('hidden');
+            });
+            document.getElementById('houses-btn').addEventListener('click', () => {
+                renderHouses();
+                housesModal.classList.remove('hidden');
+            });
+            document.getElementById('close-houses-btn').addEventListener('click', () => {
+                housesModal.classList.add('hidden');
+            });
+            document.getElementById('sound-btn').addEventListener('click', (e) => {
+                sfx.muted = !sfx.muted;
+                e.currentTarget.textContent = sfx.muted ? '🔇' : '🔊';
+            });
+            document.getElementById('reset-btn').addEventListener('click', () => {
+                try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+                state = JSON.parse(JSON.stringify(DEFAULT_SAVE));
+                staff = [];
+                buildHospitalWorld(0);
+                renderShop();
+                showToast('Spielstand zurückgesetzt');
+            });
+
+            // ============================================================
+            // HAUPTSCHLEIFE
+            // ============================================================
+            function gameLoop(ts) {
+                const dt = Math.min(0.05, Math.max(0.001, (ts - lastTime) / 1000));
+                lastTime = ts;
+
+                if (gameStarted) {
+                    updatePlayer(dt);
+                    updateStaff(dt);
+                    updatePatients(dt);
+                    updateFX(dt);
+                }
+                render();
+                requestAnimationFrame(gameLoop);
+            }
+
+            requestAnimationFrame(gameLoop);
+        })();
+    </script>
+</body>
+</html>
