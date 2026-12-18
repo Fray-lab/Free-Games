@@ -230,6 +230,12 @@ main {
   background: linear-gradient(135deg, #174c3b, #247b58, #43a77b);
 }
 
+.uno-art {
+  background:
+    radial-gradient(circle at 50% 50%, #ffffff22, transparent 50%),
+    linear-gradient(135deg, #e33b36, #e7a52d, #2875d5, #269b59);
+}
+
 .hospital-art {
   background:
     radial-gradient(circle at 80% 20%, #ffffff33, transparent 25%),
@@ -393,6 +399,7 @@ footer {
     <button class="category" onclick="setCategory('Action', this)">Action</button>
     <button class="category" onclick="setCategory('Klassiker', this)">Klassiker</button>
     <button class="category" onclick="setCategory('Simulation', this)">Simulation</button>
+    <button class="category" onclick="setCategory('Kartenspiele', this)">Kartenspiele</button>
   </nav>
 
   <section class="games" id="games">
@@ -419,13 +426,24 @@ footer {
       </div>
     </a>
 
-    <a class="game-card" href="Rome.html" data-category="Klassiker">
+    <a class="game-card" href="Rome.html" data-category="Kartenspiele">
       <div class="game-art rome-art">
         <span class="art-icon">🃏</span>
       </div>
       <div class="card-content">
         <h2>Rommé</h2>
         <p>Lege Karten zu Reihen und Gruppen zusammen und spiele eine Runde Rommé.</p>
+        <span class="game-label">KARTENSPIEL</span>
+      </div>
+    </a>
+
+    <a class="game-card" href="UNO.html" data-category="Kartenspiele">
+      <div class="game-art uno-art">
+        <span class="art-icon">🃏</span>
+      </div>
+      <div class="card-content">
+        <h2>UNO</h2>
+        <p>Spiele spannende Kartenrunden und werde als Erster alle deine Karten los!</p>
         <span class="game-label">KARTENSPIEL</span>
       </div>
     </a>
