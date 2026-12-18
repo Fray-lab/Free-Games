@@ -2,1170 +2,1236 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Rommé / Rummy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deutsches Rommé – Offizielle Regeln</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #153e32;
-            --table-felt: #1e5746;
-            --card-width: 68px;
-            --card-height: 98px;
-            --primary: #f1c40f;
-            --accent: #e67e22;
+            --felt-dark: #0f3d28;
+            --felt-mid: #165b3c;
+            --felt-light: #1e734d;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
         }
-
-        * { box-sizing: border-box; }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: white;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            background-color: #0b2b1c;
+            color: #f8fafc;
+            overflow-x: hidden;
             user-select: none;
-            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
         }
 
-        .overlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(10, 32, 25, 0.96);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-            padding: 15px;
+        .felt-table {
+            background: radial-gradient(circle at 50% 45%, var(--felt-light) 0%, var(--felt-mid) 55%, var(--felt-dark) 100%);
+            box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.65);
         }
 
-        .menu-box {
-            background: var(--table-felt);
-            padding: 28px 22px;
-            border-radius: 16px;
-            box-shadow: 0 12px 35px rgba(0,0,0,0.6);
-            text-align: center;
-            border: 2px solid var(--primary);
-            max-width: 500px;
-            width: 100%;
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
         }
 
-        .menu-box h1 {
-            margin: 0 0 10px 0;
-            color: var(--primary);
-            font-size: 2.3rem;
-            letter-spacing: 2px;
-        }
-
-        .lang-switch {
-            display: inline-flex;
-            background: rgba(0,0,0,0.35);
+        /* Spielkarten Design */
+        .playing-card {
+            width: 68px;
+            height: 98px;
+            background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
             border-radius: 8px;
-            padding: 4px;
-            gap: 4px;
-            margin-bottom: 14px;
-        }
-
-        .lang-btn {
-            background: transparent;
-            color: #ddd;
-            border: none;
-            padding: 6px 14px;
-            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            position: relative;
+            transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease, border-color 0.16s ease;
             cursor: pointer;
-            font-weight: bold;
-            font-size: 0.9rem;
-        }
-
-        .lang-btn.active {
-            background: var(--primary);
-            color: #111;
-        }
-
-        .bot-btn {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 13px 18px;
-            margin: 6px;
-            font-size: 1.08rem;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: transform 0.1s, background 0.2s;
-            min-width: 95px;
-        }
-
-        .bot-btn:hover { background: #d35400; transform: scale(1.04); }
-
-        table.score-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 15px 0;
-            background: rgba(0,0,0,0.25);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        .score-table th, .score-table td {
-            padding: 10px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-            text-align: left;
-        }
-        .score-table th { background: rgba(0,0,0,0.4); color: var(--primary); }
-
-        /* Spielfeld */
-        #game-board {
-            display: none;
-            width: 100%;
-            max-width: 1200px;
-            padding: 10px;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .header-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            background: rgba(0,0,0,0.35);
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-size: 0.92rem;
-        }
-
-        .turn-banner {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            background: rgba(0,0,0,0.45);
-            border: 2px solid var(--primary);
-            border-radius: 10px;
-            padding: 8px 14px;
-            font-weight: bold;
-            font-size: 1.02rem;
-        }
-
-        .turn-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--primary);
-            box-shadow: 0 0 10px var(--primary);
-            animation: pulse 1.3s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.3); opacity: 0.65; }
-        }
-
-        #status-msg {
-            font-weight: bold;
-            color: var(--primary);
-            flex-grow: 1;
-            text-align: center;
-        }
-
-        /* Gegner */
-        #opponents-area {
-            display: flex;
-            justify-content: space-around;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .opponent-box {
-            background: rgba(0,0,0,0.25);
-            padding: 8px 14px;
-            border-radius: 8px;
-            text-align: center;
-            min-width: 105px;
-            border: 2px solid transparent;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-        }
-
-        .opponent-box.active {
-            border-color: var(--primary);
-            background: rgba(241, 196, 15, 0.16);
-            box-shadow: 0 0 12px rgba(241,196,15,0.55);
-            transform: translateY(-2px);
-        }
-
-        .turn-tag {
-            display: inline-block;
-            margin-top: 4px;
-            background: var(--primary);
-            color: #111;
-            font-weight: bold;
-            font-size: 0.72rem;
-            padding: 2px 7px;
-            border-radius: 999px;
-        }
-
-        /* Mitte: Stapel & Auslagen */
-        #center-area {
-            display: flex;
-            gap: 15px;
-            background: var(--table-felt);
-            padding: 12px;
-            border-radius: 14px;
-            min-height: 195px;
-            border: 2px solid rgba(255,255,255,0.12);
-            align-items: flex-start;
-        }
-
-        .decks {
-            display: flex;
-            gap: 12px;
-            padding-right: 15px;
-            border-right: 2px solid rgba(255,255,255,0.2);
             flex-shrink: 0;
-        }
-
-        #melds-area {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            flex-grow: 1;
-            align-content: flex-start;
-        }
-
-        .meld-group {
-            display: flex;
-            background: rgba(0,0,0,0.25);
-            padding: 4px;
-            border-radius: 8px;
-            cursor: pointer;
-            border: 2px dashed rgba(255,255,255,0.25);
-            transition: border-color 0.2s;
-        }
-
-        .meld-group:hover { border-color: var(--primary); }
-        .meld-group .card { margin-left: -38px; }
-        .meld-group .card:first-child { margin-left: 0; }
-
-        #staged-area {
-            display: none;
-            background: rgba(241, 196, 15, 0.12);
-            border: 2px dashed var(--primary);
-            padding: 10px;
-            border-radius: 10px;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        /* Karten Design */
-        .card {
-            width: var(--card-width);
-            height: var(--card-height);
-            background: #fff;
-            border-radius: 7px;
-            color: #222;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             padding: 4px 5px;
-            font-weight: bold;
-            font-size: 1rem;
-            box-shadow: 2px 2px 6px rgba(0,0,0,0.45);
-            cursor: pointer;
-            transition: transform 0.12s ease, box-shadow 0.12s ease;
-            position: relative;
-            flex-shrink: 0;
         }
 
-        .card.red { color: #d63031; }
-        .card.black { color: #2d3436; }
-        .card.joker {
-            color: #8e44ad;
-            background: #fdf2e9;
-            border: 2px solid #8e44ad;
+        @media (min-width: 1024px) {
+            .playing-card {
+                width: 76px;
+                height: 110px;
+                padding: 5px 6px;
+            }
         }
 
-        .card.selected {
-            transform: translateY(-18px);
-            box-shadow: 0 8px 14px rgba(241, 196, 15, 0.85);
-            border: 2px solid var(--primary);
-            z-index: 10;
+        .playing-card.small-card {
+            width: 48px;
+            height: 70px;
+            padding: 3px 4px;
+            border-radius: 6px;
         }
 
-        .card.dragging {
-            position: fixed;
-            z-index: 999;
-            pointer-events: none;
-            transform: scale(1.08) rotate(-3deg);
-            box-shadow: 0 14px 24px rgba(0,0,0,0.65);
-            border: 2px solid var(--primary);
-            transition: none;
+        .playing-card.small-card .card-rank {
+            font-size: 0.78rem;
+            line-height: 1;
         }
 
-        .card-placeholder {
-            width: var(--card-width);
-            height: var(--card-height);
-            border-radius: 7px;
-            border: 2px dashed var(--primary);
-            background: rgba(241, 196, 15, 0.16);
-            flex-shrink: 0;
+        .playing-card.small-card .card-suit-sm {
+            font-size: 0.7rem;
+            line-height: 1;
         }
 
+        .playing-card.small-card .card-center-suit {
+            font-size: 1.35rem;
+        }
+
+        .playing-card:hover:not(.no-hover) {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 18px rgba(0, 0, 0, 0.45);
+            z-index: 20;
+        }
+
+        .playing-card.selected {
+            transform: translateY(-18px) !important;
+            border: 2px solid #f59e0b;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 14px 24px rgba(0, 0, 0, 0.5);
+            z-index: 30;
+        }
+
+        .card-red { color: #dc2626; }
+        .card-black { color: #0f172a; }
+        .card-joker {
+            background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%);
+            border-color: #d97706;
+            color: #92400e;
+        }
+
+        /* Kartenrückseite */
         .card-back {
-            background: repeating-linear-gradient(45deg, #c0392b, #c0392b 8px, #e74c3c 8px, #e74c3c 16px);
-            color: white;
-            justify-content: center;
-            align-items: center;
-            border: 3px solid white;
-            font-size: 1.2rem;
+            background:
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 4px, transparent 4px, transparent 8px),
+                repeating-linear-gradient(-45deg, rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 4px, transparent 4px, transparent 8px),
+                linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #1e40af 100%);
+            border: 2px solid #f8fafc;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
         }
 
-        .card-center { font-size: 1.65rem; text-align: center; line-height: 1; }
-        .card-bottom { text-align: right; transform: rotate(180deg); font-size: 0.9rem; }
+        .card-back-mini {
+            width: 24px;
+            height: 36px;
+            border-radius: 4px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            border: 1.5px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+            margin-left: -14px;
+        }
+        .card-back-mini:first-child { margin-left: 0; }
 
-        /* Controls */
-        #player-controls {
+        /* Hand-Fächer */
+        .player-hand-container {
             display: flex;
-            gap: 8px;
+            align-items: flex-end;
             justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .action-btn {
-            background: #2980b9;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            font-size: 0.92rem;
-            border-radius: 7px;
-            cursor: pointer;
-            font-weight: bold;
-            touch-action: manipulation;
-        }
-
-        .action-btn:disabled { background: #636e72; cursor: not-allowed; opacity: 0.7; }
-        .action-btn.meld-btn { background: #27ae60; }
-        .action-btn.commit-btn { background: #f39c12; color: #111; }
-        .action-btn.discard-btn { background: #c0392b; }
-
-        /* Spielerhand */
-        #player-hand-wrapper {
-            width: 100%;
             overflow-x: auto;
-            padding: 24px 12px 14px 12px;
-            background: rgba(0,0,0,0.22);
-            border-radius: 12px;
-            border: 2px solid transparent;
-            touch-action: none;
+            padding: 24px 16px 10px 16px;
+            min-height: 152px;
+        }
+        .player-hand-container .playing-card {
+            margin-left: -18px;
+        }
+        .player-hand-container .playing-card:first-child {
+            margin-left: 0;
         }
 
-        #player-hand-wrapper.my-turn {
-            border-color: rgba(241, 196, 15, 0.45);
+        @media (min-width: 1024px) {
+            .player-hand-container .playing-card {
+                margin-left: -12px;
+            }
         }
 
-        #player-hand {
+        /* Meldungs-Gruppe */
+        .meld-group {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+            padding: 5px;
+            transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+            cursor: pointer;
+        }
+        .meld-group:hover {
+            border-color: rgba(245, 158, 11, 0.8);
+            background: rgba(0, 0, 0, 0.38);
+            transform: translateY(-2px);
+        }
+        .meld-group .playing-card {
+            margin-left: -14px;
+        }
+        .meld-group .playing-card:first-child {
+            margin-left: 0;
+        }
+
+        /* Goldene Buttons */
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #0f172a;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.4);
+            transition: transform 0.15s, filter 0.15s;
+        }
+        .btn-gold:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+        .btn-gold:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        .btn-gold:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            filter: grayscale(0.4);
+        }
+
+        .pulse-active {
+            box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+            animation: pulse-ring 1.8s infinite;
+        }
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+
+        /* Drag-and-Drop Ghost Card & Indikatoren */
+        .playing-card.is-drag-source {
+            opacity: 0.28;
+            transform: scale(0.95);
+            border-style: dashed;
+        }
+
+        .drag-ghost {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            transform: scale(1.12) rotate(2deg);
+            box-shadow: 0 18px 34px rgba(0, 0, 0, 0.65), 0 0 0 2px rgba(245, 158, 11, 0.9);
+            transition: none !important;
+            will-change: left, top;
+        }
+
+        .insert-indicator {
+            width: 5px;
+            height: 98px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.95);
+            flex-shrink: 0;
+            margin: 0 4px 0 -8px;
+            z-index: 40;
+            align-self: flex-end;
+            pointer-events: none;
+        }
+
+        @media (min-width: 1024px) {
+            .insert-indicator {
+                height: 110px;
+                margin: 0 4px 0 -4px;
+            }
+        }
+
+        #discard-pile-slot {
+            position: relative;
+            border-radius: 10px;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        #discard-pile-slot.drop-zone-active {
+            transform: scale(1.08);
+            box-shadow: 0 0 0 4px #f59e0b, 0 0 28px rgba(245, 158, 11, 0.85);
+        }
+
+        #discard-pile-slot.drop-zone-active::after {
+            content: 'Hier abwerfen';
+            position: absolute;
+            inset: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: var(--card-height);
-            min-width: min-content;
-            margin: 0 auto;
-        }
-
-        #player-hand .card,
-        #player-hand .card-placeholder { margin-left: -12px; }
-        #player-hand .card:first-child,
-        #player-hand .card-placeholder:first-child { margin-left: 0; }
-
-        .deck-label {
+            background: rgba(16, 185, 129, 0.82);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.7rem;
             text-align: center;
-            font-size: 0.82rem;
-            font-weight: bold;
-            margin-top: 5px;
-            color: #f0f0f0;
+            border-radius: 8px;
+            border: 2px dashed #fde047;
+            padding: 4px;
+            z-index: 25;
+            pointer-events: none;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
         }
 
-        @media (max-width: 768px) {
-            :root {
-                --card-width: 54px;
-                --card-height: 78px;
-            }
-            .card, .card-placeholder { font-size: 0.85rem; padding: 3px; }
-            .card-center { font-size: 1.3rem; }
-            .card-bottom { font-size: 0.75rem; }
-
-            #center-area {
-                flex-direction: column;
-                align-items: center;
-                min-height: auto;
-            }
-            .decks {
-                border-right: none;
-                border-bottom: 2px solid rgba(255,255,255,0.2);
-                padding-right: 0;
-                padding-bottom: 10px;
-                width: 100%;
-                justify-content: center;
-            }
-            #melds-area { justify-content: center; width: 100%; }
-            .meld-group .card { margin-left: -28px; }
-            #player-hand { justify-content: flex-start; }
-            #player-hand .card,
-            #player-hand .card-placeholder { margin-left: -18px; }
-            .action-btn { padding: 10px 11px; font-size: 0.82rem; flex: 1 1 auto; }
-        }
+        /* Scrollbar */
+        ::-webkit-scrollbar { height: 6px; width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.25); border-radius: 99px; }
     </style>
 </head>
-<body>
+<body class="h-screen w-screen overflow-hidden flex flex-col">
 
-    <!-- STARTMENÜ -->
-    <div id="menu-screen" class="overlay">
-        <div class="menu-box">
-            <div class="lang-switch">
-                <button class="lang-btn active" id="lang-de" onclick="setLanguage('de')">🇩🇪 Deutsch</button>
-                <button class="lang-btn" id="lang-en" onclick="setLanguage('en')">🇬🇧 English</button>
+    <!-- ================= STARTBILDSCHIRM ================= -->
+    <div id="start-screen" class="fixed inset-0 z-50 felt-table flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-slate-900/85 backdrop-blur-md border border-amber-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl text-center">
+            <div class="inline-flex items-center justify-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold tracking-wider uppercase mb-3">
+                110 Karten • Offizielle Regeln
             </div>
-            <h1 id="menu-title">ROMMÉ</h1>
-            <p id="menu-subtitle" style="color:#ddd; font-size:0.94rem; margin: 6px 0 0 0;"></p>
-            <p id="menu-choose-bots" style="margin-top: 20px; font-weight: bold;"></p>
-            <div>
-                <button class="bot-btn" onclick="startNewMatch(1)" data-bots="1"></button>
-                <button class="bot-btn" onclick="startNewMatch(2)" data-bots="2"></button>
-                <button class="bot-btn" onclick="startNewMatch(3)" data-bots="3"></button>
-                <button class="bot-btn" onclick="startNewMatch(4)" data-bots="4"></button>
-            </div>
-        </div>
-    </div>
+            <h1 class="font-serif-title text-4xl sm:text-5xl font-bold text-amber-400 drop-shadow mb-2">
+                Deutsches Rommé
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base mb-7">
+                Klassischer Kartenspiel-Spaß mit 2 französischen Decks &amp; 6 Jokern.
+            </p>
 
-    <!-- RUNDENENDE -->
-    <div id="round-over-screen" class="overlay" style="display:none;">
-        <div class="menu-box">
-            <h1 id="winner-title"></h1>
-            <table class="score-table">
-                <thead>
-                    <tr>
-                        <th id="th-player"></th>
-                        <th id="th-hand"></th>
-                        <th id="th-total"></th>
-                    </tr>
-                </thead>
-                <tbody id="score-table-body"></tbody>
-            </table>
-            <button class="bot-btn" id="btn-next-round" onclick="startNextRound()"></button>
-            <button class="action-btn" id="btn-over-menu" style="background:#555; margin-left:8px;" onclick="location.reload()"></button>
-        </div>
-    </div>
-
-    <!-- SPIELFELD -->
-    <div id="game-board">
-        <div class="header-bar">
-            <div><strong id="meld-status"></strong></div>
-            <div style="display:flex; gap:6px; align-items:center;">
-                <div class="lang-switch" style="margin-bottom:0; padding:2px;">
-                    <button class="lang-btn active" id="hdr-lang-de" style="padding:4px 8px; font-size:0.78rem;" onclick="setLanguage('de')">DE</button>
-                    <button class="lang-btn" id="hdr-lang-en" style="padding:4px 8px; font-size:0.78rem;" onclick="setLanguage('en')">EN</button>
+            <!-- Bot-Auswahl -->
+            <div class="mb-7">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                    Anzahl der Bots wählen
+                </label>
+                <div class="grid grid-cols-3 gap-3">
+                    <button type="button" onclick="selectBotCount(1)" id="bot-btn-1"
+                        class="bot-select-btn p-3 rounded-xl border border-slate-600 bg-slate-800/80 hover:border-amber-400 transition text-white">
+                        <div class="text-lg font-bold">1 Bot</div>
+                        <div class="text-xs text-slate-400">2 Spieler</div>
+                    </button>
+                    <button type="button" onclick="selectBotCount(2)" id="bot-btn-2"
+                        class="bot-select-btn p-3 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-amber-200 transition">
+                        <div class="text-lg font-bold">2 Bots</div>
+                        <div class="text-xs text-amber-300/80">3 Spieler</div>
+                    </button>
+                    <button type="button" onclick="selectBotCount(3)" id="bot-btn-3"
+                        class="bot-select-btn p-3 rounded-xl border border-slate-600 bg-slate-800/80 hover:border-amber-400 transition text-white">
+                        <div class="text-lg font-bold">3 Bots</div>
+                        <div class="text-xs text-slate-400">4 Spieler</div>
+                    </button>
                 </div>
-                <button class="action-btn" id="btn-menu" style="padding: 6px 12px;" onclick="location.reload()"></button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button type="button" onclick="startNewMatch()" class="btn-gold flex-1 py-3.5 px-6 rounded-xl text-base tracking-wide">
+                    Spiel starten
+                </button>
+                <button type="button" onclick="toggleRulesModal(true)" class="py-3.5 px-5 rounded-xl border border-slate-500 bg-slate-800/90 hover:bg-slate-700 text-slate-100 font-semibold transition">
+                    Offizielle Regeln
+                </button>
             </div>
         </div>
+    </div>
 
-        <div class="turn-banner">
-            <span class="turn-dot"></span>
-            <span id="turn-indicator"></span>
-            <span style="opacity:0.45;">|</span>
-            <span id="status-msg"></span>
-        </div>
+    <!-- ================= SPIELTISCH ================= -->
+    <div id="game-screen" class="hidden flex-col h-full w-full felt-table relative">
 
-        <div id="opponents-area"></div>
+        <!-- Kopfzeile -->
+        <header class="flex items-center justify-between px-4 py-2 bg-black/30 backdrop-blur-sm border-b border-white/10 z-20">
+            <div class="flex items-center gap-3">
+                <span class="font-serif-title text-lg sm:text-xl font-bold text-amber-400">Rommé</span>
+                <span id="round-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-slate-200">Runde 1</span>
+                <span id="phase-indicator" class="hidden sm:inline-block text-xs font-medium px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-500/30">
+                    Ziehe eine Karte
+                </span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleScoreModal(true)" class="text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">
+                    Punkte
+                </button>
+                <button type="button" onclick="toggleRulesModal(true)" class="text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition">
+                    Regeln
+                </button>
+                <button type="button" onclick="returnToMenu()" class="text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg bg-red-900/60 hover:bg-red-800/80 border border-red-500/30 transition">
+                    Menü
+                </button>
+            </div>
+        </header>
 
-        <div id="center-area">
-            <div class="decks">
-                <div>
-                    <div class="card card-back" id="draw-pile" onclick="playerDrawDeck()">
-                        <span id="deck-count">0</span>
+        <!-- Hauptbereich Tisch -->
+        <main class="flex-1 flex flex-col justify-between p-2 sm:p-3 overflow-hidden relative">
+
+            <!-- Oberer Bot (immer sichtbar bei 1, 2 oder 3 Bots) -->
+            <div id="bot-top-area" class="flex justify-center min-h-[68px]"></div>
+
+            <!-- Mittlere Reihe: Bot Links | Tischmitte (Stapel + Meldungen) | Bot Rechts -->
+            <div class="flex-1 grid grid-cols-12 gap-2 items-center min-h-0 my-1">
+                <!-- Bot Links -->
+                <div id="bot-left-area" class="col-span-2 hidden lg:flex flex-col items-center justify-center"></div>
+
+                <!-- Tischmitte -->
+                <div id="table-center" class="col-span-12 lg:col-span-8 flex flex-col items-center justify-center h-full min-h-0 gap-3 px-1">
+
+                    <!-- Talon & Ablagestapel -->
+                    <div class="flex items-center justify-center gap-6 sm:gap-10">
+                        <!-- Talon -->
+                        <div class="flex flex-col items-center gap-1.5">
+                            <button type="button" id="talon-btn" onclick="playerDrawFromTalon()"
+                                class="playing-card card-back no-hover flex items-center justify-center relative disabled:opacity-60">
+                                <span id="talon-count" class="bg-slate-900/85 text-amber-300 text-xs font-bold px-2 py-0.5 rounded-full border border-amber-400/50">
+                                    58
+                                </span>
+                            </button>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100/80">Talon</span>
+                        </div>
+
+                        <!-- Ablagestapel -->
+                        <div class="flex flex-col items-center gap-1.5">
+                            <div id="discard-pile-slot" onclick="playerDrawFromDiscard()" class="cursor-pointer">
+                                <div class="playing-card border-dashed border-2 border-white/30 bg-black/20 flex items-center justify-center text-white/40 text-xs text-center no-hover">
+                                    Leer
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-100/80">Ablage</span>
+                        </div>
                     </div>
-                    <div class="deck-label" id="label-stock"></div>
+
+                    <!-- Ausgelegte Meldungen auf dem Tisch -->
+                    <div class="w-full flex-1 min-h-[110px] max-h-[260px] bg-black/20 border border-white/15 rounded-2xl p-2.5 overflow-y-auto">
+                        <div class="flex items-center justify-between mb-2 px-1">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-200/80">
+                                Ausgelegte Meldungen
+                            </span>
+                            <span class="text-[11px] text-emerald-100/60">
+                                Klick auf Meldung: Markierte Karten anlegen oder Joker tauschen
+                            </span>
+                        </div>
+                        <div id="melds-area" class="flex flex-wrap gap-2.5 items-start">
+                            <div class="w-full text-center text-emerald-100/40 text-sm py-6 italic">
+                                Noch keine Meldungen auf dem Tisch.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bot Rechts -->
+                <div id="bot-right-area" class="col-span-2 hidden lg:flex flex-col items-center justify-center"></div>
+            </div>
+
+            <!-- Mobile Bot-Leiste für 3-4 Spieler auf schmalen Bildschirmen -->
+            <div id="bots-mobile-bar" class="flex lg:hidden justify-around gap-2 mb-1"></div>
+
+            <!-- Spielerbereich unten -->
+            <div class="w-full bg-black/30 backdrop-blur-sm border border-white/15 rounded-2xl pt-2 pb-1 px-2 sm:px-4">
+                <!-- Aktionsleiste -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-bold text-white">Du</span>
+                        <span id="player-status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-700 text-slate-200">
+                            Nicht rausgekommen
+                        </span>
+                        <span id="selection-points" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 hidden">
+                            Auswahl: 0 Pkt.
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <button type="button" onclick="sortPlayerHand('rank')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-700/90 hover:bg-slate-600 transition">
+                            Nach Wert
+                        </button>
+                        <button type="button" onclick="sortPlayerHand('suit')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-700/90 hover:bg-slate-600 transition">
+                            Nach Farbe
+                        </button>
+                        <div class="w-px h-5 bg-white/15 mx-0.5 hidden sm:block"></div>
+                        <button type="button" id="btn-meld" onclick="playerPlayMeld()" class="btn-gold text-xs px-3 py-1.5 rounded-lg" disabled>
+                            Auslegen
+                        </button>
+                        <button type="button" id="btn-discard" onclick="playerDiscard()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition" disabled>
+                            Abwerfen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Spielerhand -->
+                <div id="player-hand" class="player-hand-container"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= TOAST-BENACHRICHTIGUNG ================= -->
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+    <!-- ================= MODAL: OFFIZIELLE REGELN ================= -->
+    <div id="rules-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between p-5 border-b border-slate-700">
+                <h2 class="font-serif-title text-2xl font-bold text-amber-400">Offizielle Rommé-Regeln</h2>
+                <button type="button" onclick="toggleRulesModal(false)" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-5 overflow-y-auto text-sm text-slate-200 space-y-4 leading-relaxed">
+                <div>
+                    <h3 class="font-bold text-amber-300 mb-1">1. Karten &amp; Spielziel</h3>
+                    <p>Es wird mit <strong>110 Karten</strong> gespielt (2 französische Decks à 52 Karten + 6 Joker). Jeder Spieler erhält 13 Karten. Ziel ist es, alle eigenen Karten in gültigen Sätzen und Folgen auszulegen und die letzte Karte abzuwerfen.</p>
                 </div>
                 <div>
-                    <div id="discard-pile" onclick="playerDrawDiscard()"></div>
-                    <div class="deck-label" id="label-discard"></div>
+                    <h3 class="font-bold text-amber-300 mb-1">2. Erstmeldung (Herauskommen)</h3>
+                    <p>Um zum ersten Mal auszulegen, benötigst du <strong>mindestens 40 Punkte</strong> in einer oder mehreren eigenen Meldungen. Du kannst mehrere Karten markieren und nacheinander auslegen – die 40-Punkte-Grenze wird bei der ersten Meldung geprüft (Kartenwert: 2–10 = Nennwert, B/D/K = 10, Ass = 1 in A-2-3 bzw. 11 sonst, Joker = Wert der ersetzten Karte).</p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-amber-300 mb-1">3. Sätze &amp; Folgen</h3>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li><strong>Satz (Gruppe):</strong> 3 oder 4 gleichrangige Karten <em>verschiedener</em> Farben (z. B. ♥7, ♠7, ♦7).</li>
+                        <li><strong>Folge (Straße):</strong> Mindestens 3 aufeinanderfolgende Karten <em>derselben</em> Farbe (z. B. ♣4, ♣5, ♣6). Kein Umbruch wie K-A-2!</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-amber-300 mb-1">4. Joker-Regeln</h3>
+                    <p>Joker ersetzen jede beliebige Karte, dürfen aber <strong>nicht nebeneinander</strong> liegen und nicht in der Überzahl sein. Wer bereits herausgekommen ist, kann durch Klick auf eine ausliegende Meldung einen Joker mit der passenden echten Handkarte austauschen.</p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-amber-300 mb-1">5. Hand-Rommé &amp; Wertung</h3>
+                    <p>Legt ein Spieler alle Karten in einem Zug aus, bevor ein anderer gemeldet hat, ist das ein <strong>Hand-Rommé</strong> (die 40-Punkte-Grenze entfällt und die Gegner erhalten doppelte Minuspunkte). Bei Rundenende zählen verbliebene Handkarten: Joker = 20, Ass = 11, B/D/K = 10, Zahlen = Nennwert.</p>
                 </div>
             </div>
-            <div id="melds-area"></div>
-        </div>
-
-        <div id="staged-area">
-            <div style="font-weight:bold; color:var(--primary);">
-                <span id="label-staged"></span> <span id="staged-points">0</span> / 40 <span id="label-pts"></span>
+            <div class="p-4 border-t border-slate-700 flex justify-end">
+                <button type="button" onclick="toggleRulesModal(false)" class="btn-gold px-5 py-2 rounded-xl text-sm">Verstanden</button>
             </div>
-            <div id="staged-melds" style="display:flex; gap:10px; flex-wrap:wrap; flex-grow:1;"></div>
-            <button class="action-btn commit-btn" id="btn-commit" onclick="commitStagedMelds()"></button>
-            <button class="action-btn discard-btn" id="btn-cancel-staged" style="padding:7px 10px;" onclick="cancelStagedMelds()"></button>
         </div>
+    </div>
 
-        <div id="player-controls">
-            <button class="action-btn meld-btn" id="btn-meld" onclick="playerMeld()"></button>
-            <button class="action-btn" id="btn-sort-suit" onclick="sortHand('suit')"></button>
-            <button class="action-btn" id="btn-sort-rank" onclick="sortHand('rank')"></button>
-            <button class="action-btn discard-btn" id="btn-discard" onclick="playerDiscard()"></button>
+    <!-- ================= MODAL: PUNKTETABELLE ================= -->
+    <div id="score-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between p-4 border-b border-slate-700">
+                <h2 class="font-serif-title text-xl font-bold text-amber-400">Gesamtwertung</h2>
+                <button type="button" onclick="toggleScoreModal(false)" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <div id="score-modal-body" class="p-4 space-y-2"></div>
+            <div class="p-4 border-t border-slate-700 flex justify-end">
+                <button type="button" onclick="toggleScoreModal(false)" class="btn-gold px-5 py-2 rounded-xl text-sm">Schließen</button>
+            </div>
         </div>
+    </div>
 
-        <div id="player-hand-wrapper">
-            <div id="player-hand"></div>
+    <!-- ================= MODAL: RUNDENENDE ================= -->
+    <div id="round-end-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="p-5 bg-gradient-to-r from-amber-600/25 to-emerald-600/25 border-b border-slate-700 text-center">
+                <h2 id="round-end-title" class="font-serif-title text-2xl font-bold text-amber-400">Runde beendet!</h2>
+                <p id="round-end-subtitle" class="text-sm text-slate-300 mt-1"></p>
+            </div>
+            <div id="round-end-scores" class="p-5 space-y-2"></div>
+            <div class="p-4 border-t border-slate-700 flex gap-3">
+                <button type="button" onclick="startNextRound()" class="btn-gold flex-1 py-2.5 rounded-xl text-sm">Nächste Runde</button>
+                <button type="button" onclick="returnToMenu()" class="py-2.5 px-4 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-semibold transition">Neues Spiel</button>
+            </div>
         </div>
     </div>
 
     <script>
-        const SUITS = ['♥', '♦', '♣', '♠'];
-        const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+        // ============================================================
+        // KONSTANTEN & KARTENDEFINITIONEN
+        // ============================================================
+        const SUITS = [
+            { id: 'H', symbol: '♥', name: 'Herz', color: 'card-red' },
+            { id: 'D', symbol: '♦', name: 'Karo', color: 'card-red' },
+            { id: 'S', symbol: '♠', name: 'Pik', color: 'card-black' },
+            { id: 'C', symbol: '♣', name: 'Kreuz', color: 'card-black' }
+        ];
+        const RANKS = [
+            { val: 1, label: 'A' },
+            { val: 2, label: '2' },
+            { val: 3, label: '3' },
+            { val: 4, label: '4' },
+            { val: 5, label: '5' },
+            { val: 6, label: '6' },
+            { val: 7, label: '7' },
+            { val: 8, label: '8' },
+            { val: 9, label: '9' },
+            { val: 10, label: '10' },
+            { val: 11, label: 'B' },
+            { val: 12, label: 'D' },
+            { val: 13, label: 'K' }
+        ];
+        const BOT_NAMES = ['Lukas', 'Clara', 'Max'];
 
-        const I18N = {
-            de: {
-                title: 'ROMMÉ',
-                subtitle: 'Offizielle Regeln • 104 Karten + 6 Joker • 40 Pkt. Eröffnung<br>Karten gedrückt halten & verschieben zum Sortieren',
-                chooseBots: 'Wähle die Anzahl der Bots:',
-                botOne: '1 Bot',
-                botMany: n => `${n} Bots`,
-                you: 'Du',
-                botName: n => `Bot ${n}`,
-                stock: 'Talon',
-                discard: 'Ablage',
-                menu: 'Menü',
-                openedStatus: 'Ausgelegt ✅ (Anlegen & Joker-Tausch aktiv)',
-                unopenedStatus: 'Noch nicht ausgelegt (40 Pkt. benötigt)',
-                turnPrefix: 'Am Zug:',
-                nowTurn: name => `${name} ist dran`,
-                yourTurnDraw: 'Du bist dran! Ziehe vom Talon oder Ablagestapel.',
-                botThinking: name => `${name} überlegt...`,
-                drewDeck: 'Karte gezogen! Lege aus, tausche Joker oder wirf ab.',
-                drewDiscard: 'Vom Ablagestapel gezogen! Lege aus oder wirf ab.',
-                invalidMeld: 'Ungültig! Wähle mind. 3 Karten als Satz oder Reihe.',
-                laidMeld: pts => `Ausgelegt! (${pts} Pkt.)`,
-                stagedEnough: pts => `Vorgemerkt: ${pts} Pkt. – Klicke auf „Jetzt auslegen“!`,
-                stagedNeedMore: pts => `Vorgemerkt: ${pts}/40 Pkt. Lege noch mehr dazu!`,
-                need40Commit: pts => `Erst ${pts} Punkte vorgemerkt. Du brauchst mind. 40!`,
-                openedSuccess: pts => `Eröffnung mit ${pts} Punkten geschafft! Anlegen & Joker-Tausch frei.`,
-                stagedCancelled: 'Vorgemerkte Karten zurückgenommen.',
-                needOpenFirst: 'Erst mit 40 Punkten auslegen, bevor du anlegst oder Joker tauschst!',
-                selectOneCard: 'Wähle genau 1 Karte aus deiner Hand.',
-                jokerStolen: '⭐ Joker geraubt! Er liegt jetzt in deiner Hand.',
-                laidOff: 'Karte angelegt!',
-                cardNotFit: 'Diese Karte passt hier nicht dran.',
-                commitOrCancelFirst: 'Bitte erst vorgemerkte Meldungen auslegen oder zurücknehmen!',
-                selectOneDiscard: 'Wähle genau 1 Karte zum Abwerfen.',
-                stagedLabel: 'Vorgemerkt:',
-                ptsLabel: 'Pkt.',
-                commitBtn: 'Jetzt auslegen',
-                cancelBtn: 'Zurücknehmen',
-                meldBtn: 'Auslegen / Vormerken',
-                sortSuit: 'Farbe sort.',
-                sortRank: 'Wert sort.',
-                discardBtn: 'Abwerfen (Ende)',
-                cardsCount: n => `${n} Karten`,
-                oppOpened: 'Ausgelegt',
-                oppUnopened: 'Offen',
-                winnerTitle: name => `🎉 ${name} gewinnt!`,
-                thPlayer: 'Spieler',
-                thHand: 'Hand (Minuspkt.)',
-                thTotal: 'Gesamt',
-                nextRound: 'Nächste Runde',
-                backMenu: 'Menü'
-            },
-            en: {
-                title: 'RUMMY',
-                subtitle: 'Official Rules • 104 Cards + 6 Jokers • 40 Pts Opening<br>Press & drag cards to reorder your hand',
-                chooseBots: 'Choose the number of bots:',
-                botOne: '1 Bot',
-                botMany: n => `${n} Bots`,
-                you: 'You',
-                botName: n => `Bot ${n}`,
-                stock: 'Stock',
-                discard: 'Discard',
-                menu: 'Menu',
-                openedStatus: 'Melded ✅ (Lay-offs & Joker swaps active)',
-                unopenedStatus: 'Not melded yet (40 pts needed)',
-                turnPrefix: 'Current Turn:',
-                nowTurn: name => `${name}'s turn`,
-                yourTurnDraw: 'Your turn! Draw from Stock or Discard pile.',
-                botThinking: name => `${name} is thinking...`,
-                drewDeck: 'Card drawn! Meld, swap a Joker, or discard.',
-                drewDiscard: 'Drawn from Discard! Meld, swap a Joker, or discard.',
-                invalidMeld: 'Invalid! Select at least 3 cards as a set or run.',
-                laidMeld: pts => `Melded! (${pts} pts)`,
-                stagedEnough: pts => `Staged: ${pts} pts – Click "Meld Now"!`,
-                stagedNeedMore: pts => `Staged: ${pts}/40 pts. Add more cards!`,
-                need40Commit: pts => `Only ${pts} pts staged. You need at least 40!`,
-                openedSuccess: pts => `Opened with ${pts} pts! Lay-offs & Joker swaps unlocked.`,
-                stagedCancelled: 'Staged melds returned to hand.',
-                needOpenFirst: 'Meld 40 points first before laying off or swapping Jokers!',
-                selectOneCard: 'Select exactly 1 card from your hand.',
-                jokerStolen: '⭐ Joker swapped! It is now in your hand.',
-                laidOff: 'Card laid off!',
-                cardNotFit: 'This card does not fit here.',
-                commitOrCancelFirst: 'Meld or cancel your staged combinations first!',
-                selectOneDiscard: 'Select exactly 1 card to discard.',
-                stagedLabel: 'Staged:',
-                ptsLabel: 'pts',
-                commitBtn: 'Meld Now',
-                cancelBtn: 'Cancel',
-                meldBtn: 'Meld / Stage',
-                sortSuit: 'Sort Suit',
-                sortRank: 'Sort Rank',
-                discardBtn: 'Discard (End)',
-                cardsCount: n => `${n} cards`,
-                oppOpened: 'Melded',
-                oppUnopened: 'Unmelded',
-                winnerTitle: name => `🎉 ${name} wins!`,
-                thPlayer: 'Player',
-                thHand: 'Hand (Penalty)',
-                thTotal: 'Total',
-                nextRound: 'Next Round',
-                backMenu: 'Menu'
-            }
+        // ============================================================
+        // SPIELZUSTAND
+        // ============================================================
+        let selectedBotCount = 2;
+        let roundNumber = 1;
+        let players = [];
+        let talon = [];
+        let discardPile = [];
+        let melds = []; // { id, ownerIndex, type: 'set'|'run', cards: [] }
+        let currentPlayerIndex = 0;
+        let turnPhase = 'draw'; // 'draw' | 'play' | 'bot' | 'over'
+        let selectedCardIds = new Set();
+        let nextMeldId = 1;
+        let isProcessingBot = false;
+
+        // Drag-and-Drop Zustand (Long-Press für Maus & Touch)
+        const dragState = {
+            timer: null,
+            active: false,
+            suppressClick: false,
+            cardId: null,
+            cardIndex: -1,
+            ghostEl: null,
+            sourceEl: null,
+            startX: 0,
+            startY: 0,
+            offsetX: 0,
+            offsetY: 0,
+            targetIndex: -1,
+            overDiscard: false,
+            indicatorEl: null
         };
 
-        let lang = 'de';
-        let deck = [];
-        let discardPile = [];
-        let melds = [];
-        let players = [];
-        let currentPlayer = 0;
-        let turnPhase = 'DRAW';
-        let selectedCards = new Set();
-        let stagedMelds = [];
-        let statusKey = null;
-
-        // Drag-to-reorder Zustand
-        let dragState = null;
-
-        function t(key, ...args) {
-            const val = I18N[lang][key];
-            return typeof val === 'function' ? val(...args) : val;
-        }
-
-        function setLanguage(newLang) {
-            lang = newLang;
-            document.documentElement.lang = newLang;
-            document.getElementById('lang-de').classList.toggle('active', newLang === 'de');
-            document.getElementById('lang-en').classList.toggle('active', newLang === 'en');
-            document.getElementById('hdr-lang-de').classList.toggle('active', newLang === 'de');
-            document.getElementById('hdr-lang-en').classList.toggle('active', newLang === 'en');
-
-            document.getElementById('menu-title').innerText = t('title');
-            document.getElementById('menu-subtitle').innerHTML = t('subtitle');
-            document.getElementById('menu-choose-bots').innerText = t('chooseBots');
-            document.querySelectorAll('#menu-screen .bot-btn').forEach(btn => {
-                const n = parseInt(btn.dataset.bots, 10);
-                btn.innerText = n === 1 ? t('botOne') : t('botMany', n);
-            });
-
-            document.getElementById('btn-menu').innerText = t('menu');
-            document.getElementById('label-stock').innerText = t('stock');
-            document.getElementById('label-discard').innerText = t('discard');
-            document.getElementById('label-staged').innerText = t('stagedLabel');
-            document.getElementById('label-pts').innerText = t('ptsLabel');
-            document.getElementById('btn-commit').innerText = t('commitBtn');
-            document.getElementById('btn-cancel-staged').innerText = t('cancelBtn');
-            document.getElementById('btn-meld').innerText = t('meldBtn');
-            document.getElementById('btn-sort-suit').innerText = t('sortSuit');
-            document.getElementById('btn-sort-rank').innerText = t('sortRank');
-            document.getElementById('btn-discard').innerText = t('discardBtn');
-            document.getElementById('th-player').innerText = t('thPlayer');
-            document.getElementById('th-hand').innerText = t('thHand');
-            document.getElementById('th-total').innerText = t('thTotal');
-            document.getElementById('btn-next-round').innerText = t('nextRound');
-            document.getElementById('btn-over-menu').innerText = t('backMenu');
-
-            if (players.length > 0) {
-                players[0].name = t('you');
-                for (let i = 1; i < players.length; i++) {
-                    players[i].name = t('botName', i);
-                }
-                if (statusKey) {
-                    updateStatus(t(statusKey.key, ...statusKey.args));
-                }
-                render();
-            }
-        }
-
-        function setStatusKey(key, ...args) {
-            statusKey = { key, args };
-            updateStatus(t(key, ...args));
-        }
-
+        // ============================================================
+        // HILFSFUNKTIONEN: DECK & KARTEN
+        // ============================================================
         function createDeck() {
-            let newDeck = [];
-            let idCounter = 0;
+            const deck = [];
+            let uid = 1;
             for (let d = 0; d < 2; d++) {
-                for (let suit of SUITS) {
-                    for (let i = 0; i < RANKS.length; i++) {
-                        newDeck.push({ id: idCounter++, suit, rank: RANKS[i], value: i + 2, isJoker: false });
+                for (const suit of SUITS) {
+                    for (const rank of RANKS) {
+                        deck.push({
+                            id: `c_${uid++}`,
+                            suit: suit.id,
+                            rank: rank.val,
+                            label: rank.label,
+                            isJoker: false
+                        });
                     }
                 }
             }
             for (let j = 0; j < 6; j++) {
-                newDeck.push({ id: idCounter++, suit: '★', rank: 'JOK', value: 0, isJoker: true });
+                deck.push({
+                    id: `j_${uid++}`,
+                    suit: 'J',
+                    rank: 0,
+                    label: 'J',
+                    isJoker: true
+                });
             }
-            return shuffle(newDeck);
+            return shuffle(deck);
         }
 
         function shuffle(arr) {
-            for (let i = arr.length - 1; i > 0; i--) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                [arr[i], arr[j]] = [arr[j], arr[i]];
+                [copy[i], copy[j]] = [copy[j], copy[i]];
             }
-            return arr;
+            return copy;
         }
 
-        function startNewMatch(botCount) {
-            players = [{ name: t('you'), isBot: false, hand: [], hasOpened: false, totalScore: 0 }];
-            for (let i = 1; i <= botCount; i++) {
-                players.push({ name: t('botName', i), isBot: true, hand: [], hasOpened: false, totalScore: 0 });
-            }
-            document.getElementById('menu-screen').style.display = 'none';
-            document.getElementById('game-board').style.display = 'flex';
-            startNextRound();
+        function getSuitObj(suitId) {
+            return SUITS.find(s => s.id === suitId);
         }
 
-        function startNextRound() {
-            document.getElementById('round-over-screen').style.display = 'none';
-            deck = createDeck();
-            discardPile = [];
-            melds = [];
-            selectedCards.clear();
-            stagedMelds = [];
-
-            for (let p of players) {
-                p.hand = [];
-                p.hasOpened = false;
-            }
-
-            for (let i = 0; i < 13; i++) {
-                for (let p of players) p.hand.push(deck.pop());
-            }
-
-            discardPile.push(deck.pop());
-            currentPlayer = 0;
-            turnPhase = 'DRAW';
-            sortHand('suit');
-            setStatusKey('yourTurnDraw');
-            render();
-        }
-
-        function getCardPoints(card, asLowAce = false) {
+        function getHandCardPoints(card) {
             if (card.isJoker) return 20;
-            if (card.rank === 'A') return asLowAce ? 1 : 11;
-            if (['J', 'Q', 'K'].includes(card.rank)) return 10;
-            return parseInt(card.rank);
+            if (card.rank === 1) return 11;
+            if (card.rank >= 11) return 10;
+            return card.rank;
         }
 
-        function validateMeld(cards) {
-            if (cards.length < 3) return { valid: false };
-            let nonJokers = cards.filter(c => !c.isJoker);
-            let jokerCount = cards.length - nonJokers.length;
-            if (nonJokers.length === 0) return { valid: false };
+        function getRankPointForRun(val) {
+            if (val === 1 || val === 14) return val === 1 ? 1 : 11;
+            if (val >= 11) return 10;
+            return val;
+        }
 
+        // ============================================================
+        // MELDUNGS-VALIDIERUNG (OFFIZIELLE REGELN)
+        // ============================================================
+        function evaluateMeld(cards) {
+            if (!cards || cards.length < 3) return { valid: false };
+
+            const jokers = cards.filter(c => c.isJoker);
+            const normals = cards.filter(c => !c.isJoker);
+
+            // Joker dürfen nicht in der Überzahl sein
+            if (jokers.length > normals.length || normals.length === 0) {
+                return { valid: false };
+            }
+
+            // Keine zwei Joker direkt nebeneinander
+            for (let i = 0; i < cards.length - 1; i++) {
+                if (cards[i].isJoker && cards[i + 1].isJoker) {
+                    return { valid: false };
+                }
+            }
+
+            // 1. Prüfung auf SATZ (3 oder 4 gleichrangige Karten verschiedener Farben)
             if (cards.length <= 4) {
-                let targetRank = nonJokers[0].rank;
-                let suits = new Set(nonJokers.map(c => c.suit));
-                if (nonJokers.every(c => c.rank === targetRank) && suits.size === nonJokers.length) {
-                    let pts = getCardPoints(nonJokers[0]) * cards.length;
-                    return { valid: true, type: 'SET', points: pts, aceLow: false };
+                const targetRank = normals[0].rank;
+                const allSameRank = normals.every(c => c.rank === targetRank);
+                const suitSet = new Set(normals.map(c => c.suit));
+                if (allSameRank && suitSet.size === normals.length) {
+                    const cardPts = targetRank === 1 ? 11 : (targetRank >= 11 ? 10 : targetRank);
+                    return {
+                        valid: true,
+                        type: 'set',
+                        points: cards.length * cardPts,
+                        ordered: cards
+                    };
                 }
             }
 
-            let targetSuit = nonJokers[0].suit;
-            if (nonJokers.every(c => c.suit === targetSuit)) {
-                for (let aceLow of [false, true]) {
-                    let vals = nonJokers.map(c => (c.rank === 'A' ? (aceLow ? 1 : 14) : c.value)).sort((a, b) => a - b);
-                    let hasDupes = false;
-                    for (let i = 1; i < vals.length; i++) if (vals[i] === vals[i - 1]) hasDupes = true;
-                    if (hasDupes) continue;
-
-                    let gaps = 0;
-                    for (let i = 1; i < vals.length; i++) gaps += (vals[i] - vals[i - 1] - 1);
-
-                    if (gaps <= jokerCount) {
-                        let min = vals[0];
-                        let startVal = Math.max(1, min - (jokerCount - gaps));
-                        if (startVal + cards.length - 1 > 14) startVal = 14 - cards.length + 1;
-                        let totalPts = 0;
-                        for (let v = startVal; v < startVal + cards.length; v++) {
-                            if (v === 1) totalPts += 1;
-                            else if (v >= 11 && v <= 13) totalPts += 10;
-                            else if (v === 14) totalPts += 11;
-                            else totalPts += v;
-                        }
-                        return { valid: true, type: 'RUN', points: totalPts, aceLow };
-                    }
-                }
+            // 2. Prüfung auf FOLGE (3+ aufeinanderfolgende Karten gleicher Farbe, kein K-A-2)
+            const targetSuit = normals[0].suit;
+            if (normals.every(c => c.suit === targetSuit)) {
+                const runRes = tryBuildRun(cards);
+                if (runRes) return runRes;
             }
+
             return { valid: false };
         }
 
-        function sortMeldCards(cards, res) {
-            if (res.type === 'RUN') {
-                return [...cards].sort((a, b) => {
-                    if (a.isJoker) return 1;
-                    if (b.isJoker) return -1;
-                    let va = (a.rank === 'A' && res.aceLow) ? 1 : a.value;
-                    let vb = (b.rank === 'A' && res.aceLow) ? 1 : b.value;
-                    return va - vb;
-                });
-            }
-            return [...cards];
-        }
+        function tryBuildRun(cards) {
+            // Versuche Ass als 1 (tief) und Ass als 14 (hoch)
+            for (const aceHigh of [false, true]) {
+                const normals = cards.filter(c => !c.isJoker);
+                const jokerCount = cards.length - normals.length;
 
-        // --- SPIELER AKTIONEN ---
+                const mapped = normals.map(c => ({
+                    card: c,
+                    v: (c.rank === 1 && aceHigh) ? 14 : c.rank
+                })).sort((a, b) => a.v - b.v);
 
-        function playerDrawDeck() {
-            if (currentPlayer !== 0 || turnPhase !== 'DRAW') return;
-            if (deck.length === 0) reshuffleDiscard();
-            players[0].hand.push(deck.pop());
-            turnPhase = 'PLAY';
-            setStatusKey('drewDeck');
-            render();
-        }
+                // Doppelte Werte ausschließen
+                let hasDup = false;
+                for (let i = 0; i < mapped.length - 1; i++) {
+                    if (mapped[i].v === mapped[i + 1].v) { hasDup = true; break; }
+                }
+                if (hasDup) continue;
 
-        function playerDrawDiscard() {
-            if (currentPlayer !== 0 || turnPhase !== 'DRAW' || discardPile.length === 0) return;
-            players[0].hand.push(discardPile.pop());
-            turnPhase = 'PLAY';
-            setStatusKey('drewDiscard');
-            render();
-        }
+                const minV = mapped[0].v;
+                const maxV = mapped[mapped.length - 1].v;
+                if (maxV - minV + 1 > cards.length) continue;
+                if (maxV > 14 || minV < 1) continue;
 
-        function toggleSelectCard(id) {
-            if (currentPlayer !== 0 || turnPhase !== 'PLAY') return;
-            if (selectedCards.has(id)) selectedCards.delete(id);
-            else selectedCards.add(id);
-            render();
-        }
+                // Berechne benötigte Lücken
+                const gaps = (maxV - minV + 1) - mapped.length;
+                if (gaps > jokerCount) continue;
 
-        // Karten durch Drücken & Ziehen umsortieren (Maus, Touch, Stift)
-        function attachHandDragListeners() {
-            const handEl = document.getElementById('player-hand');
-            const cardEls = handEl.querySelectorAll('.card[data-card-id]');
-
-            cardEls.forEach(el => {
-                el.addEventListener('pointerdown', e => {
-                    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-                    const cardId = parseInt(el.dataset.cardId, 10);
-                    const rect = el.getBoundingClientRect();
-
-                    dragState = {
-                        cardId,
-                        sourceEl: el,
-                        startX: e.clientX,
-                        startY: e.clientY,
-                        offsetX: e.clientX - rect.left,
-                        offsetY: e.clientY - rect.top,
-                        width: rect.width,
-                        height: rect.height,
-                        moved: false,
-                        floatingEl: null,
-                        placeholderEl: null
-                    };
-                });
-            });
-        }
-
-        window.addEventListener('pointermove', e => {
-            if (!dragState) return;
-            const dx = e.clientX - dragState.startX;
-            const dy = e.clientY - dragState.startY;
-
-            if (!dragState.moved && Math.hypot(dx, dy) > 7) {
-                dragState.moved = true;
-
-                const ph = document.createElement('div');
-                ph.className = 'card-placeholder';
-                ph.style.width = dragState.width + 'px';
-                ph.style.height = dragState.height + 'px';
-                dragState.sourceEl.parentNode.insertBefore(ph, dragState.sourceEl);
-                dragState.sourceEl.style.display = 'none';
-                dragState.placeholderEl = ph;
-
-                const floatCard = dragState.sourceEl.cloneNode(true);
-                floatCard.classList.remove('selected');
-                floatCard.classList.add('dragging');
-                floatCard.style.display = 'flex';
-                floatCard.style.width = dragState.width + 'px';
-                floatCard.style.height = dragState.height + 'px';
-                document.body.appendChild(floatCard);
-                dragState.floatingEl = floatCard;
-            }
-
-            if (dragState.moved && dragState.floatingEl) {
-                dragState.floatingEl.style.left = (e.clientX - dragState.offsetX) + 'px';
-                dragState.floatingEl.style.top = (e.clientY - dragState.offsetY) + 'px';
-
-                const handEl = document.getElementById('player-hand');
-                const siblings = [...handEl.querySelectorAll('.card[data-card-id]')].filter(c => c !== dragState.sourceEl);
-
-                let targetBefore = null;
-                for (const sib of siblings) {
-                    const r = sib.getBoundingClientRect();
-                    if (e.clientX < r.left + r.width / 2) {
-                        targetBefore = sib;
+                // Lücken dürfen nicht 2+ Joker nebeneinander erfordern
+                let adjacentGapError = false;
+                for (let i = 0; i < mapped.length - 1; i++) {
+                    if (mapped[i + 1].v - mapped[i].v > 2) {
+                        adjacentGapError = true;
                         break;
                     }
                 }
+                if (adjacentGapError) continue;
 
-                if (targetBefore) {
-                    handEl.insertBefore(dragState.placeholderEl, targetBefore);
+                // Verbleibende Joker an den Rändern ansetzen (nicht mehr als 1 pro Seite)
+                const remainingJokers = jokerCount - gaps;
+                if (remainingJokers > 2) continue;
+
+                let startV = minV;
+                let endV = maxV;
+                let rem = remainingJokers;
+
+                while (rem > 0 && endV < 14) { endV++; rem--; }
+                while (rem > 0 && startV > 1) { startV--; rem--; }
+                if (rem > 0) continue;
+
+                // Baue geordnete Karte-für-Karte-Liste
+                const jokerPool = cards.filter(c => c.isJoker);
+                const ordered = [];
+                let totalPts = 0;
+                for (let v = startV; v <= endV; v++) {
+                    const found = mapped.find(m => m.v === v);
+                    if (found) {
+                        ordered.push(found.card);
+                    } else {
+                        ordered.push(jokerPool.pop());
+                    }
+                    totalPts += getRankPointForRun(v);
+                }
+
+                return {
+                    valid: true,
+                    type: 'run',
+                    points: totalPts,
+                    ordered
+                };
+            }
+            return null;
+        }
+
+        // ============================================================
+        // UI: MENÜ & MODALS
+        // ============================================================
+        function selectBotCount(count) {
+            selectedBotCount = count;
+            document.querySelectorAll('.bot-select-btn').forEach(btn => {
+                btn.className = 'bot-select-btn p-3 rounded-xl border border-slate-600 bg-slate-800/80 hover:border-amber-400 transition text-white';
+            });
+            const active = document.getElementById(`bot-btn-${count}`);
+            if (active) {
+                active.className = 'bot-select-btn p-3 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-amber-200 transition';
+            }
+        }
+
+        function toggleRulesModal(show) {
+            document.getElementById('rules-modal').classList.toggle('hidden', !show);
+        }
+
+        function toggleScoreModal(show) {
+            if (show) renderScoreModal();
+            document.getElementById('score-modal').classList.toggle('hidden', !show);
+        }
+
+        function returnToMenu() {
+            document.getElementById('round-end-modal').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                info: 'bg-slate-800/95 border-slate-500 text-white',
+                success: 'bg-emerald-900/95 border-emerald-400 text-emerald-100',
+                error: 'bg-red-900/95 border-red-400 text-red-100',
+                gold: 'bg-amber-900/95 border-amber-400 text-amber-100'
+            };
+            const el = document.createElement('div');
+            el.className = `px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold shadow-xl backdrop-blur-sm transition-all duration-300 ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(-8px)';
+                setTimeout(() => el.remove(), 300);
+            }, 2600);
+        }
+
+        // ============================================================
+        // SPIELSTART & RUNDENVERWALTUNG
+        // ============================================================
+        function startNewMatch() {
+            roundNumber = 1;
+            players = [{
+                name: 'Du',
+                isBot: false,
+                hand: [],
+                hasMelded: false,
+                totalScore: 0,
+                status: 'Am Zug'
+            }];
+            for (let i = 0; i < selectedBotCount; i++) {
+                players.push({
+                    name: BOT_NAMES[i],
+                    isBot: true,
+                    hand: [],
+                    hasMelded: false,
+                    totalScore: 0,
+                    status: 'Wartet'
+                });
+            }
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('flex');
+
+            initRound();
+        }
+
+        function startNextRound() {
+            roundNumber++;
+            document.getElementById('round-end-modal').classList.add('hidden');
+            initRound();
+        }
+
+        function initRound() {
+            talon = createDeck();
+            discardPile = [];
+            melds = [];
+            selectedCardIds.clear();
+            isProcessingBot = false;
+
+            players.forEach(p => {
+                p.hand = [];
+                p.hasMelded = false;
+                p.status = p.isBot ? 'Wartet' : 'Ziehen';
+                for (let k = 0; k < 13; k++) {
+                    p.hand.push(talon.pop());
+                }
+            });
+
+            // Erste Karte auf den Ablagestapel
+            discardPile.push(talon.pop());
+
+            sortHandArray(players[0].hand, 'suit');
+            currentPlayerIndex = 0;
+            turnPhase = 'draw';
+
+            renderAll();
+            showToast(`Runde ${roundNumber} gestartet! Ziehe eine Karte vom Talon oder Ablagestapel.`, 'info');
+        }
+
+        // ============================================================
+        // SORTIERUNG
+        // ============================================================
+        function sortHandArray(hand, mode) {
+            const suitOrder = { H: 1, D: 2, S: 3, C: 4, J: 5 };
+            hand.sort((a, b) => {
+                if (a.isJoker && !b.isJoker) return 1;
+                if (!a.isJoker && b.isJoker) return -1;
+                if (mode === 'rank') {
+                    if (a.rank !== b.rank) return a.rank - b.rank;
+                    return suitOrder[a.suit] - suitOrder[b.suit];
                 } else {
-                    handEl.appendChild(dragState.placeholderEl);
+                    if (suitOrder[a.suit] !== suitOrder[b.suit]) return suitOrder[a.suit] - suitOrder[b.suit];
+                    return a.rank - b.rank;
                 }
-            }
-        });
-
-        function finishDrag(e) {
-            if (!dragState) return;
-            const state = dragState;
-            dragState = null;
-
-            if (!state.moved) {
-                toggleSelectCard(state.cardId);
-                return;
-            }
-
-            const handEl = document.getElementById('player-hand');
-            const newOrderIds = [];
-            for (const child of handEl.children) {
-                if (child === state.placeholderEl) {
-                    newOrderIds.push(state.cardId);
-                } else if (child.dataset && child.dataset.cardId) {
-                    const id = parseInt(child.dataset.cardId, 10);
-                    if (id !== state.cardId) newOrderIds.push(id);
-                }
-            }
-
-            const cardMap = new Map(players[0].hand.map(c => [c.id, c]));
-            const reordered = newOrderIds.map(id => cardMap.get(id)).filter(Boolean);
-            if (reordered.length === players[0].hand.length) {
-                players[0].hand = reordered;
-            }
-
-            if (state.floatingEl) state.floatingEl.remove();
-            render();
+            });
         }
 
-        window.addEventListener('pointerup', finishDrag);
-        window.addEventListener('pointercancel', finishDrag);
+        function sortPlayerHand(mode) {
+            sortHandArray(players[0].hand, mode);
+            renderPlayerHand();
+        }
 
-        function playerMeld() {
-            if (currentPlayer !== 0 || turnPhase !== 'PLAY') return;
-            let hand = players[0].hand;
-            let chosen = hand.filter(c => selectedCards.has(c.id));
-            let res = validateMeld(chosen);
-
-            if (!res.valid) {
-                setStatusKey('invalidMeld');
-                return;
-            }
-
-            if (players[0].hasOpened) {
-                players[0].hand = hand.filter(c => !selectedCards.has(c.id));
-                melds.push({ cards: sortMeldCards(chosen, res), type: res.type, aceLow: res.aceLow });
-                selectedCards.clear();
-                setStatusKey('laidMeld', res.points);
-                checkWin(0);
-                render();
+        // ============================================================
+        // SPIELER-AKTIONEN
+        // ============================================================
+        function toggleSelectCard(cardId) {
+            if (selectedCardIds.has(cardId)) {
+                selectedCardIds.delete(cardId);
             } else {
-                players[0].hand = hand.filter(c => !selectedCards.has(c.id));
-                stagedMelds.push({ cards: sortMeldCards(chosen, res), points: res.points, type: res.type, aceLow: res.aceLow });
-                selectedCards.clear();
-                let totalStaged = stagedMelds.reduce((s, m) => s + m.points, 0);
-                setStatusKey(totalStaged >= 40 ? 'stagedEnough' : 'stagedNeedMore', totalStaged);
-                render();
+                selectedCardIds.add(cardId);
             }
+            renderPlayerHand();
+            updateActionButtons();
         }
 
-        function commitStagedMelds() {
-            let total = stagedMelds.reduce((s, m) => s + m.points, 0);
-            if (total < 40) {
-                setStatusKey('need40Commit', total);
-                return;
-            }
-            for (let m of stagedMelds) {
-                melds.push({ cards: m.cards, type: m.type, aceLow: m.aceLow });
-            }
-            stagedMelds = [];
-            players[0].hasOpened = true;
-            setStatusKey('openedSuccess', total);
-            checkWin(0);
-            render();
+        function refillTalonIfNeeded() {
+            if (talon.length > 0) return;
+            if (discardPile.length <= 1) return;
+            const top = discardPile.pop();
+            talon = shuffle(discardPile);
+            discardPile = [top];
+            showToast('Talon wurde neu gemischt!', 'info');
         }
 
-        function cancelStagedMelds() {
-            for (let m of stagedMelds) {
-                players[0].hand.push(...m.cards);
+        function playerDrawFromTalon() {
+            if (currentPlayerIndex !== 0 || turnPhase !== 'draw') return;
+            refillTalonIfNeeded();
+            if (talon.length === 0) {
+                showToast('Keine Karten mehr im Talon!', 'error');
+                return;
             }
-            stagedMelds = [];
-            sortHand('suit');
-            setStatusKey('stagedCancelled');
-            render();
+            players[0].hand.push(talon.pop());
+            turnPhase = 'play';
+            players[0].status = 'Auslegen / Abwerfen';
+            renderAll();
         }
 
-        function interactWithMeld(meldIndex) {
-            if (currentPlayer !== 0 || turnPhase !== 'PLAY') return;
-            if (!players[0].hasOpened) {
-                setStatusKey('needOpenFirst');
-                return;
-            }
-            if (selectedCards.size !== 1) {
-                setStatusKey('selectOneCard');
+        function playerDrawFromDiscard() {
+            if (currentPlayerIndex !== 0 || turnPhase !== 'draw') return;
+            if (discardPile.length === 0) return;
+            players[0].hand.push(discardPile.pop());
+            turnPhase = 'play';
+            players[0].status = 'Auslegen / Abwerfen';
+            showToast('Karte vom Ablagestapel genommen.', 'info');
+            renderAll();
+        }
+
+        function playerPlayMeld() {
+            if (currentPlayerIndex !== 0 || turnPhase !== 'play') return;
+            const p = players[0];
+            const selectedCards = p.hand.filter(c => selectedCardIds.has(c.id));
+            if (selectedCards.length < 3) {
+                showToast('Wähle mindestens 3 Karten für eine Meldung aus.', 'error');
                 return;
             }
 
-            let cardId = Array.from(selectedCards)[0];
-            let card = players[0].hand.find(c => c.id === cardId);
-            let meld = melds[meldIndex];
+            const evalRes = evaluateMeld(selectedCards);
+            if (!evalRes.valid) {
+                showToast('Ungültige Meldung! (Satz: 3–4 gleiche Werte / Folge: 3+ in einer Farbe)', 'error');
+                return;
+            }
 
-            let jokerIdx = meld.cards.findIndex(c => c.isJoker);
+            // Prüfe Hand-Rommé (alle Karten auf einmal weglegen, bevor jemand gemeldet hat)
+            const someoneMelded = players.some(pl => pl.hasMelded);
+            const isHandRomme = !someoneMelded && selectedCards.length >= p.hand.length - 1;
+
+            if (!p.hasMelded && !isHandRomme && evalRes.points < 40) {
+                showToast(`Erstmeldung braucht mind. 40 Punkte! (Auswahl: ${evalRes.points} Pkt.)`, 'error');
+                return;
+            }
+
+            // Meldung auslegen
+            p.hand = p.hand.filter(c => !selectedCardIds.has(c.id));
+            selectedCardIds.clear();
+            melds.push({
+                id: nextMeldId++,
+                ownerIndex: 0,
+                type: evalRes.type,
+                cards: evalRes.ordered
+            });
+
+            if (!p.hasMelded) {
+                p.hasMelded = true;
+                if (isHandRomme) {
+                    showToast('HAND-ROMMÉ! Unglaublich!', 'gold');
+                } else {
+                    showToast(`Erstmeldung erfolgreich! (${evalRes.points} Punkte)`, 'success');
+                }
+            } else {
+                showToast(`Meldung ausgelegt! (${evalRes.points} Punkte)`, 'success');
+            }
+
+            if (p.hand.length === 0) {
+                endRound(0, isHandRomme);
+                return;
+            }
+            renderAll();
+        }
+
+        function playerInteractWithMeld(meldId) {
+            if (currentPlayerIndex !== 0 || turnPhase !== 'play') return;
+            const p = players[0];
+            if (!p.hasMelded) {
+                showToast('Du musst zuerst mit 40 Punkten herauskommen!', 'error');
+                return;
+            }
+            const meld = melds.find(m => m.id === meldId);
+            if (!meld) return;
+
+            const selectedCards = p.hand.filter(c => selectedCardIds.has(c.id));
+            if (selectedCards.length !== 1) {
+                showToast('Markiere genau 1 Handkarte zum Anlegen oder Joker-Tausch.', 'info');
+                return;
+            }
+
+            const card = selectedCards[0];
+
+            // 1. Prüfe Joker-Tausch
+            const jokerIdx = meld.cards.findIndex(c => c.isJoker);
             if (jokerIdx !== -1 && !card.isJoker) {
-                let testCards = [...meld.cards];
+                const testCards = [...meld.cards];
+                const replacedJoker = testCards[jokerIdx];
                 testCards[jokerIdx] = card;
-                let resSwap = validateMeld(testCards);
-                if (resSwap.valid) {
-                    let stolenJoker = meld.cards[jokerIdx];
-                    meld.cards = sortMeldCards(testCards, resSwap);
-                    meld.type = resSwap.type;
-                    meld.aceLow = resSwap.aceLow;
-                    players[0].hand = players[0].hand.filter(c => c.id !== cardId);
-                    players[0].hand.push(stolenJoker);
-                    selectedCards.clear();
-                    setStatusKey('jokerStolen');
-                    render();
+                const checkSwap = evaluateMeld(testCards);
+                if (checkSwap.valid) {
+                    meld.cards = checkSwap.ordered;
+                    p.hand = p.hand.filter(c => c.id !== card.id);
+                    p.hand.push(replacedJoker);
+                    selectedCardIds.clear();
+                    showToast('Joker erfolgreich getauscht!', 'gold');
+                    renderAll();
                     return;
                 }
             }
 
-            let testLayOff = [...meld.cards, card];
-            let res = validateMeld(testLayOff);
-            if (res.valid) {
-                players[0].hand = players[0].hand.filter(c => c.id !== cardId);
-                meld.cards = sortMeldCards(testLayOff, res);
-                meld.type = res.type;
-                meld.aceLow = res.aceLow;
-                selectedCards.clear();
-                setStatusKey('laidOff');
-                checkWin(0);
-                render();
+            // 2. Prüfe normales Anlegen
+            const combined = [...meld.cards, card];
+            const evalRes = evaluateMeld(combined);
+            if (evalRes.valid) {
+                meld.cards = evalRes.ordered;
+                p.hand = p.hand.filter(c => c.id !== card.id);
+                selectedCardIds.clear();
+                showToast('Karte erfolgreich angelegt!', 'success');
+                if (p.hand.length === 0) {
+                    endRound(0, false);
+                    return;
+                }
+                renderAll();
             } else {
-                setStatusKey('cardNotFit');
+                showToast('Diese Karte passt nicht an diese Meldung.', 'error');
             }
         }
 
         function playerDiscard() {
-            if (currentPlayer !== 0 || turnPhase !== 'PLAY') return;
-            if (stagedMelds.length > 0) {
-                setStatusKey('commitOrCancelFirst');
+            if (currentPlayerIndex !== 0 || turnPhase !== 'play') return;
+            const p = players[0];
+            if (selectedCardIds.size !== 1) {
+                showToast('Bitte genau 1 Karte zum Abwerfen markieren.', 'error');
                 return;
             }
-            if (selectedCards.size !== 1) {
-                setStatusKey('selectOneDiscard');
+            const cardId = [...selectedCardIds][0];
+            const card = p.hand.find(c => c.id === cardId);
+            if (!card) return;
+
+            p.hand = p.hand.filter(c => c.id !== cardId);
+            discardPile.push(card);
+            selectedCardIds.clear();
+
+            if (p.hand.length === 0) {
+                endRound(0, false);
                 return;
             }
-            let cardId = Array.from(selectedCards)[0];
-            let idx = players[0].hand.findIndex(c => c.id === cardId);
-            discardPile.push(players[0].hand.splice(idx, 1)[0]);
-            selectedCards.clear();
 
-            if (checkWin(0)) return;
-            nextTurn();
+            advanceTurn();
         }
 
-        function sortHand(mode) {
-            players[0].hand.sort((a, b) => {
-                if (a.isJoker) return 1;
-                if (b.isJoker) return -1;
-                if (mode === 'suit') {
-                    if (a.suit !== b.suit) return SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit);
-                    return a.value - b.value;
-                } else {
-                    if (a.value !== b.value) return a.value - b.value;
-                    return SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit);
-                }
-            });
-            render();
-        }
+        // ============================================================
+        // ZUGWECHSEL & BOT-KI
+        // ============================================================
+        function advanceTurn() {
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            const current = players[currentPlayerIndex];
 
-        function reshuffleDiscard() {
-            if (discardPile.length <= 1) return;
-            let top = discardPile.pop();
-            deck = shuffle(discardPile);
-            discardPile = [top];
-        }
-
-        // --- BOT LOGIK ---
-
-        function nextTurn() {
-            currentPlayer = (currentPlayer + 1) % players.length;
-            turnPhase = 'DRAW';
-            render();
-
-            if (players[currentPlayer].isBot) {
-                setStatusKey('botThinking', players[currentPlayer].name);
-                setTimeout(() => runBotTurn(players[currentPlayer]), 950);
+            if (current.isBot) {
+                turnPhase = 'bot';
+                current.status = 'Zieht...';
+                renderAll();
+                runBotTurn(currentPlayerIndex);
             } else {
-                setStatusKey('yourTurnDraw');
+                turnPhase = 'draw';
+                current.status = 'Ziehen';
+                renderAll();
             }
+        }
+
+        async function runBotTurn(botIdx) {
+            if (isProcessingBot) return;
+            isProcessingBot = true;
+            const bot = players[botIdx];
+
+            await sleep(650);
+            refillTalonIfNeeded();
+            if (talon.length > 0) {
+                bot.hand.push(talon.pop());
+            } else if (discardPile.length > 0) {
+                bot.hand.push(discardPile.pop());
+            }
+
+            bot.status = 'Denkt...';
+            renderAll();
+            await sleep(750);
+
+            // Bot sucht gültige Meldungen
+            let laidAny = false;
+            const possibleMelds = findBotMelds(bot.hand);
+
+            if (!bot.hasMelded) {
+                const totalPts = possibleMelds.reduce((sum, m) => sum + m.points, 0);
+                if (totalPts >= 40) {
+                    for (const m of possibleMelds) {
+                        removeCardsFromHand(bot.hand, m.cards);
+                        melds.push({
+                            id: nextMeldId++,
+                            ownerIndex: botIdx,
+                            type: m.type,
+                            cards: m.ordered
+                        });
+                    }
+                    bot.hasMelded = true;
+                    laidAny = true;
+                    bot.status = `Legt ${totalPts} Pkt.`;
+                    showToast(`${bot.name} kommt mit ${totalPts} Punkten heraus!`, 'info');
+                }
+            } else {
+                // Schon rausgekommen -> neue Meldungen auslegen
+                for (const m of possibleMelds) {
+                    removeCardsFromHand(bot.hand, m.cards);
+                    melds.push({
+                        id: nextMeldId++,
+                        ownerIndex: botIdx,
+                        type: m.type,
+                        cards: m.ordered
+                    });
+                    laidAny = true;
+                }
+                // An bestehende Meldungen anlegen
+                for (let i = bot.hand.length - 1; i >= 0; i--) {
+                    const card = bot.hand[i];
+                    for (const meld of melds) {
+                        const evalRes = evaluateMeld([...meld.cards, card]);
+                        if (evalRes.valid) {
+                            meld.cards = evalRes.ordered;
+                            bot.hand.splice(i, 1);
+                            laidAny = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (laidAny) {
+                renderAll();
+                await sleep(600);
+            }
+
+            if (bot.hand.length === 0) {
+                isProcessingBot = false;
+                endRound(botIdx, false);
+                return;
+            }
+
+            // Bot wirft höchste möglichst unbrauchbare Karte ab (bevorzugt keine Joker)
+            bot.hand.sort((a, b) => {
+                if (a.isJoker && !b.isJoker) return -1;
+                if (!a.isJoker && b.isJoker) return 1;
+                return getHandCardPoints(a) - getHandCardPoints(b);
+            });
+            const discardCard = bot.hand.pop();
+            discardPile.push(discardCard);
+            bot.status = 'Wartet';
+            isProcessingBot = false;
+
+            if (bot.hand.length === 0) {
+                endRound(botIdx, false);
+                return;
+            }
+
+            advanceTurn();
         }
 
         function findBotMelds(hand) {
-            let found = [];
-            let usedIds = new Set();
+            const usedIds = new Set();
+            const found = [];
+            const available = () => hand.filter(c => !usedIds.has(c.id));
 
-            let byRank = {};
-            for (let c of hand) {
-                if (!c.isJoker) {
-                    if (!byRank[c.rank]) byRank[c.rank] = [];
-                    byRank[c.rank].push(c);
-                }
+            // 1. Sätze suchen (ohne Joker zuerst, dann mit Joker)
+            const byRank = {};
+            for (const c of hand) {
+                if (c.isJoker) continue;
+                byRank[c.rank] = byRank[c.rank] || [];
+                byRank[c.rank].push(c);
             }
-            for (let r in byRank) {
-                let unique = [];
-                let seenSuits = new Set();
-                for (let c of byRank[r]) {
+            for (const r in byRank) {
+                const group = [];
+                const seenSuits = new Set();
+                for (const c of byRank[r]) {
                     if (!seenSuits.has(c.suit) && !usedIds.has(c.id)) {
                         seenSuits.add(c.suit);
+                        group.push(c);
+                    }
+                }
+                if (group.length >= 3) {
+                    const ev = evaluateMeld(group);
+                    if (ev.valid) {
+                        found.push({ ...ev, cards: group });
+                        group.forEach(c => usedIds.add(c.id));
+                    }
+                }
+            }
+
+            // 2. Folgen suchen
+            for (const suit of SUITS) {
+                const suited = available()
+                    .filter(c => !c.isJoker && c.suit === suit.id)
+                    .sort((a, b) => a.rank - b.rank);
+
+                const unique = [];
+                const seenRank = new Set();
+                for (const c of suited) {
+                    if (!seenRank.has(c.rank)) {
+                        seenRank.add(c.rank);
                         unique.push(c);
                     }
                 }
-                if (unique.length >= 3) {
-                    let res = validateMeld(unique);
-                    if (res.valid) {
-                        found.push({ cards: unique, points: res.points, type: res.type, aceLow: res.aceLow });
-                        unique.forEach(c => usedIds.add(c.id));
-                    }
-                }
-            }
 
-            let bySuit = {};
-            for (let c of hand) {
-                if (!c.isJoker && !usedIds.has(c.id)) {
-                    if (!bySuit[c.suit]) bySuit[c.suit] = [];
-                    bySuit[c.suit].push(c);
-                }
-            }
-            for (let s in bySuit) {
-                let cards = bySuit[s].sort((a, b) => a.value - b.value);
                 let run = [];
-                for (let c of cards) {
-                    if (run.length === 0) { run.push(c); }
-                    else if (c.value === run[run.length - 1].value + 1) { run.push(c); }
-                    else if (c.value > run[run.length - 1].value + 1) {
+                for (const c of unique) {
+                    if (run.length === 0 || c.rank === run[run.length - 1].rank + 1) {
+                        run.push(c);
+                    } else {
                         if (run.length >= 3) {
-                            let res = validateMeld(run);
-                            if (res.valid) {
-                                found.push({ cards: [...run], points: res.points, type: res.type, aceLow: res.aceLow });
+                            const ev = evaluateMeld(run);
+                            if (ev.valid) {
+                                found.push({ ...ev, cards: run });
                                 run.forEach(x => usedIds.add(x.id));
                             }
                         }
@@ -1173,9 +1239,9 @@
                     }
                 }
                 if (run.length >= 3) {
-                    let res = validateMeld(run);
-                    if (res.valid) {
-                        found.push({ cards: [...run], points: res.points, type: res.type, aceLow: res.aceLow });
+                    const ev = evaluateMeld(run);
+                    if (ev.valid) {
+                        found.push({ ...ev, cards: run });
                         run.forEach(x => usedIds.add(x.id));
                     }
                 }
@@ -1184,171 +1250,458 @@
             return found;
         }
 
-        function runBotTurn(bot) {
-            if (deck.length === 0) reshuffleDiscard();
-            bot.hand.push(deck.pop());
-
-            let found = findBotMelds(bot.hand);
-            let totalPts = found.reduce((s, m) => s + m.points, 0);
-
-            if (found.length > 0 && (bot.hasOpened || totalPts >= 40)) {
-                let usedIds = new Set();
-                for (let m of found) {
-                    melds.push({ cards: sortMeldCards(m.cards, m), type: m.type, aceLow: m.aceLow });
-                    m.cards.forEach(c => usedIds.add(c.id));
-                }
-                bot.hand = bot.hand.filter(c => !usedIds.has(c.id));
-                bot.hasOpened = true;
+        function removeCardsFromHand(hand, cardsToRemove) {
+            const ids = new Set(cardsToRemove.map(c => c.id));
+            for (let i = hand.length - 1; i >= 0; i--) {
+                if (ids.has(hand[i].id)) hand.splice(i, 1);
             }
-
-            if (bot.hasOpened && bot.hand.length > 1) {
-                for (let i = bot.hand.length - 1; i >= 0; i--) {
-                    if (bot.hand.length <= 1) break;
-                    let card = bot.hand[i];
-                    if (card.isJoker) continue;
-                    for (let m of melds) {
-                        let res = validateMeld([...m.cards, card]);
-                        if (res.valid) {
-                            m.cards = sortMeldCards([...m.cards, card], res);
-                            m.type = res.type;
-                            m.aceLow = res.aceLow;
-                            bot.hand.splice(i, 1);
-                            break;
-                        }
-                    }
-                }
-            }
-
-            if (bot.hand.length > 0) {
-                let nonJokers = bot.hand.filter(c => !c.isJoker).sort((a, b) => b.value - a.value);
-                let toDiscard = nonJokers.length > 0 ? nonJokers[0] : bot.hand[0];
-                bot.hand = bot.hand.filter(c => c.id !== toDiscard.id);
-                discardPile.push(toDiscard);
-            }
-
-            if (checkWin(currentPlayer)) return;
-            nextTurn();
         }
 
-        function checkWin(playerIndex) {
-            if (players[playerIndex].hand.length === 0) {
-                showRoundOver(players[playerIndex].name);
-                return true;
-            }
-            return false;
+        function sleep(ms) {
+            return new Promise(res => setTimeout(res, ms));
         }
 
-        function showRoundOver(winnerName) {
-            document.getElementById('winner-title').innerText = t('winnerTitle', winnerName);
-            let tbody = document.getElementById('score-table-body');
-            tbody.innerHTML = '';
+        // ============================================================
+        // RUNDENENDE & WERTUNG
+        // ============================================================
+        function endRound(winnerIdx, isHandRomme) {
+            turnPhase = 'over';
+            const winner = players[winnerIdx];
+            const multiplier = isHandRomme ? 2 : 1;
 
-            for (let p of players) {
-                let roundPenalty = p.hand.reduce((sum, c) => sum + getCardPoints(c), 0);
-                p.totalScore += roundPenalty;
-                tbody.innerHTML += `
-                    <tr>
-                        <td><strong>${p.name}</strong></td>
-                        <td>${roundPenalty > 0 ? '+' + roundPenalty : '0'} ${t('ptsLabel')}</td>
-                        <td><strong>${p.totalScore} ${t('ptsLabel')}</strong></td>
-                    </tr>
+            const scoresEl = document.getElementById('round-end-scores');
+            scoresEl.innerHTML = '';
+
+            players.forEach((p, idx) => {
+                let penalty = 0;
+                if (idx !== winnerIdx) {
+                    penalty = p.hand.reduce((sum, c) => sum + getHandCardPoints(c), 0) * multiplier;
+                    p.totalScore += penalty;
+                }
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between p-3 rounded-xl border ${idx === winnerIdx ? 'bg-amber-500/20 border-amber-400/50' : 'bg-slate-800/80 border-slate-700'}`;
+                row.innerHTML = `
+                    <div>
+                        <div class="font-bold text-sm ${idx === winnerIdx ? 'text-amber-300' : 'text-white'}">
+                            ${p.name} ${idx === winnerIdx ? '🏆' : ''}
+                        </div>
+                        <div class="text-xs text-slate-400">
+                            ${idx === winnerIdx ? 'Runde gewonnen!' : `${p.hand.length} Handkarte(n) übrig`}
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-sm ${penalty > 0 ? 'text-red-300' : 'text-emerald-300'}">
+                            ${penalty > 0 ? `+${penalty} Pkt.` : '0 Pkt.'}
+                        </div>
+                        <div class="text-[11px] text-slate-400">Gesamt: ${p.totalScore}</div>
+                    </div>
                 `;
-            }
-            document.getElementById('round-over-screen').style.display = 'flex';
+                scoresEl.appendChild(row);
+            });
+
+            document.getElementById('round-end-title').textContent = isHandRomme
+                ? `${winner.name} gewinnt mit Hand-Rommé!`
+                : `${winner.name} hat diese Runde gewonnen!`;
+            document.getElementById('round-end-subtitle').textContent = isHandRomme
+                ? 'Alle Gegner erhalten doppelte Minuspunkte.'
+                : 'Übrige Handkarten zählen als Minuspunkte (weniger ist besser).';
+
+            document.getElementById('round-end-modal').classList.remove('hidden');
         }
 
-        function updateStatus(msg) {
-            document.getElementById('status-msg').innerText = msg;
+        function renderScoreModal() {
+            const body = document.getElementById('score-modal-body');
+            body.innerHTML = '';
+            const sorted = [...players].sort((a, b) => a.totalScore - b.totalScore);
+            sorted.forEach((p, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-800 border border-slate-700';
+                row.innerHTML = `
+                    <span class="font-semibold text-sm">${idx + 1}. ${p.name}</span>
+                    <span class="font-bold text-amber-300">${p.totalScore} Minuspunkte</span>
+                `;
+                body.appendChild(row);
+            });
         }
 
-        // --- RENDERING ---
+        // ============================================================
+        // RENDERING
+        // ============================================================
+        function createCardElement(card, opts = {}) {
+            const el = document.createElement('div');
+            const sizeClass = opts.small ? 'small-card' : '';
+            const noHoverClass = opts.noHover ? 'no-hover' : '';
+            const selectedClass = opts.selected ? 'selected' : '';
 
-        function renderCardHTML(card, isSelected = false, extraAttrs = '') {
-            let colorClass = card.isJoker ? 'joker' : (card.suit === '♥' || card.suit === '♦' ? 'red' : 'black');
-            return `
-                <div class="card ${colorClass} ${isSelected ? 'selected' : ''}" ${extraAttrs}>
-                    <div>${card.isJoker ? '★' : card.rank}</div>
-                    <div class="card-center">${card.isJoker ? 'JOK' : card.suit}</div>
-                    <div class="card-bottom">${card.isJoker ? '★' : card.rank}</div>
-                </div>
-            `;
-        }
-
-        function render() {
-            if (!players.length) return;
-
-            document.getElementById('meld-status').innerText = players[0].hasOpened
-                ? t('openedStatus')
-                : t('unopenedStatus');
-
-            const activeName = players[currentPlayer].name;
-            document.getElementById('turn-indicator').innerText = `${t('turnPrefix')} ${activeName}`;
-
-            const handWrapper = document.getElementById('player-hand-wrapper');
-            handWrapper.classList.toggle('my-turn', currentPlayer === 0);
-
-            document.getElementById('deck-count').innerText = deck.length;
-
-            // Gegner
-            let oppDiv = document.getElementById('opponents-area');
-            oppDiv.innerHTML = '';
-            for (let i = 1; i < players.length; i++) {
-                let p = players[i];
-                let isTurn = currentPlayer === i;
-                oppDiv.innerHTML += `
-                    <div class="opponent-box ${isTurn ? 'active' : ''}">
-                        <div><strong>${p.name}</strong></div>
-                        <div>${t('cardsCount', p.hand.length)}</div>
-                        <div style="font-size:0.75rem; color:#ccc;">${p.hasOpened ? t('oppOpened') : t('oppUnopened')} | ${p.totalScore} ${t('ptsLabel')}</div>
-                        ${isTurn ? `<div class="turn-tag">${t('nowTurn', p.name)}</div>` : ''}
+            if (card.isJoker) {
+                el.className = `playing-card card-joker ${sizeClass} ${noHoverClass} ${selectedClass}`;
+                el.innerHTML = `
+                    <div class="flex flex-col items-start leading-none">
+                        <span class="card-rank font-extrabold text-sm">★</span>
+                    </div>
+                    <div class="card-center-suit text-2xl sm:text-3xl text-center leading-none">🃏</div>
+                    <div class="flex flex-col items-end leading-none">
+                        <span class="text-[9px] font-extrabold uppercase tracking-tight">Joker</span>
+                    </div>
+                `;
+            } else {
+                const suitObj = getSuitObj(card.suit);
+                el.className = `playing-card ${suitObj.color} ${sizeClass} ${noHoverClass} ${selectedClass}`;
+                el.innerHTML = `
+                    <div class="flex flex-col items-start leading-none">
+                        <span class="card-rank font-extrabold text-sm sm:text-base">${card.label}</span>
+                        <span class="card-suit-sm text-xs leading-none">${suitObj.symbol}</span>
+                    </div>
+                    <div class="card-center-suit text-2xl sm:text-3xl text-center leading-none">${suitObj.symbol}</div>
+                    <div class="flex flex-col items-end leading-none rotate-180">
+                        <span class="card-rank font-extrabold text-sm sm:text-base">${card.label}</span>
+                        <span class="card-suit-sm text-xs leading-none">${suitObj.symbol}</span>
                     </div>
                 `;
             }
-
-            // Ablage
-            let discDiv = document.getElementById('discard-pile');
-            if (discardPile.length > 0) {
-                discDiv.innerHTML = renderCardHTML(discardPile[discardPile.length - 1]);
-            } else {
-                discDiv.innerHTML = '<div class="card" style="background:rgba(0,0,0,0.2); border: 2px dashed white;"></div>';
-            }
-
-            // Tisch-Auslagen
-            let meldsDiv = document.getElementById('melds-area');
-            meldsDiv.innerHTML = '';
-            melds.forEach((meld, idx) => {
-                let inner = meld.cards.map(c => renderCardHTML(c)).join('');
-                meldsDiv.innerHTML += `<div class="meld-group" onclick="interactWithMeld(${idx})">${inner}</div>`;
-            });
-
-            // Vorgemerkte Auslagen
-            let stagedArea = document.getElementById('staged-area');
-            if (stagedMelds.length > 0) {
-                stagedArea.style.display = 'flex';
-                let pts = stagedMelds.reduce((s, m) => s + m.points, 0);
-                document.getElementById('staged-points').innerText = pts;
-                document.getElementById('staged-melds').innerHTML = stagedMelds.map(m =>
-                    `<div class="meld-group" style="cursor:default;">${m.cards.map(c => renderCardHTML(c)).join('')}</div>`
-                ).join('');
-            } else {
-                stagedArea.style.display = 'none';
-            }
-
-            // Spielerhand
-            document.getElementById('player-hand').innerHTML = players[0].hand
-                .map(c => renderCardHTML(c, selectedCards.has(c.id), `data-card-id="${c.id}"`))
-                .join('');
-
-            attachHandDragListeners();
-
-            let isMyPlay = (currentPlayer === 0 && turnPhase === 'PLAY');
-            document.getElementById('btn-meld').disabled = !isMyPlay;
-            document.getElementById('btn-discard').disabled = !isMyPlay;
+            return el;
         }
 
-        // Initiale Sprache setzen
-        setLanguage('de');
+        function createBotBadge(bot, isActive) {
+            const wrap = document.createElement('div');
+            wrap.className = `flex flex-col items-center gap-1 px-3 py-2 rounded-2xl bg-black/35 border transition ${isActive ? 'border-amber-400 pulse-active' : 'border-white/15'}`;
+
+            let cardsHtml = '<div class="flex items-center justify-center my-0.5">';
+            const showCount = Math.min(bot.hand.length, 7);
+            for (let i = 0; i < showCount; i++) {
+                cardsHtml += '<div class="card-back-mini"></div>';
+            }
+            cardsHtml += '</div>';
+
+            wrap.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="text-xs sm:text-sm font-bold text-white">${bot.name}</span>
+                    <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">${bot.hand.length}</span>
+                </div>
+                ${cardsHtml}
+                <div class="text-[10px] font-medium ${isActive ? 'text-amber-300' : 'text-emerald-200/70'}">
+                    ${bot.status}${bot.hasMelded ? ' • Raus' : ''}
+                </div>
+            `;
+            return wrap;
+        }
+
+        function renderBots() {
+            const topArea = document.getElementById('bot-top-area');
+            const leftArea = document.getElementById('bot-left-area');
+            const rightArea = document.getElementById('bot-right-area');
+            const mobileBar = document.getElementById('bots-mobile-bar');
+
+            topArea.innerHTML = '';
+            leftArea.innerHTML = '';
+            rightArea.innerHTML = '';
+            mobileBar.innerHTML = '';
+
+            const bots = players.slice(1);
+            if (bots.length === 1) {
+                topArea.appendChild(createBotBadge(bots[0], currentPlayerIndex === 1));
+            } else if (bots.length === 2) {
+                leftArea.appendChild(createBotBadge(bots[0], currentPlayerIndex === 1));
+                rightArea.appendChild(createBotBadge(bots[1], currentPlayerIndex === 2));
+                mobileBar.appendChild(createBotBadge(bots[0], currentPlayerIndex === 1));
+                mobileBar.appendChild(createBotBadge(bots[1], currentPlayerIndex === 2));
+            } else if (bots.length === 3) {
+                topArea.appendChild(createBotBadge(bots[1], currentPlayerIndex === 2));
+                leftArea.appendChild(createBotBadge(bots[0], currentPlayerIndex === 1));
+                rightArea.appendChild(createBotBadge(bots[2], currentPlayerIndex === 3));
+                mobileBar.appendChild(createBotBadge(bots[0], currentPlayerIndex === 1));
+                mobileBar.appendChild(createBotBadge(bots[2], currentPlayerIndex === 3));
+            }
+        }
+
+        function renderCenter() {
+            document.getElementById('talon-count').textContent = talon.length;
+            const talonBtn = document.getElementById('talon-btn');
+            talonBtn.classList.toggle('pulse-active', currentPlayerIndex === 0 && turnPhase === 'draw');
+
+            const discardSlot = document.getElementById('discard-pile-slot');
+            discardSlot.innerHTML = '';
+            if (discardPile.length === 0) {
+                discardSlot.innerHTML = `<div class="playing-card border-dashed border-2 border-white/30 bg-black/20 flex items-center justify-center text-white/40 text-xs text-center no-hover">Leer</div>`;
+            } else {
+                const topCard = discardPile[discardPile.length - 1];
+                discardSlot.appendChild(createCardElement(topCard, { noHover: true }));
+            }
+
+            const meldsArea = document.getElementById('melds-area');
+            meldsArea.innerHTML = '';
+            if (melds.length === 0) {
+                meldsArea.innerHTML = `<div class="w-full text-center text-emerald-100/40 text-sm py-6 italic">Noch keine Meldungen auf dem Tisch.</div>`;
+            } else {
+                melds.forEach(m => {
+                    const group = document.createElement('div');
+                    group.className = 'meld-group';
+                    group.title = 'Klicken zum Anlegen oder Joker-Tausch';
+                    group.onclick = () => playerInteractWithMeld(m.id);
+                    m.cards.forEach(c => {
+                        group.appendChild(createCardElement(c, { small: true, noHover: true }));
+                    });
+                    meldsArea.appendChild(group);
+                });
+            }
+        }
+
+        function renderPlayerHand() {
+            const container = document.getElementById('player-hand');
+            container.innerHTML = '';
+            const p = players[0];
+            p.hand.forEach((card, index) => {
+                const el = createCardElement(card, { selected: selectedCardIds.has(card.id) });
+                el.dataset.cardId = card.id;
+                el.dataset.index = index;
+                el.style.touchAction = 'none';
+
+                // Kurzer Klick/Tap -> Karte markieren (wenn kein Drag stattfand)
+                el.addEventListener('click', (e) => {
+                    if (dragState.suppressClick) {
+                        dragState.suppressClick = false;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return;
+                    }
+                    toggleSelectCard(card.id);
+                });
+
+                // Long-Press Drag-and-Drop per Pointer Events (Maus & Touch)
+                el.addEventListener('pointerdown', (e) => onCardPointerDown(e, card, index, el));
+
+                container.appendChild(el);
+            });
+        }
+
+        // ============================================================
+        // LONG-PRESS DRAG & DROP (SORTIEREN & ABWERFEN)
+        // ============================================================
+        function onCardPointerDown(e, card, index, el) {
+            if (e.button !== undefined && e.button !== 0) return;
+
+            cancelPendingDrag();
+            dragState.startX = e.clientX;
+            dragState.startY = e.clientY;
+            dragState.cardId = card.id;
+            dragState.cardIndex = index;
+            dragState.sourceEl = el;
+            dragState.targetIndex = index;
+
+            const rect = el.getBoundingClientRect();
+            dragState.offsetX = e.clientX - rect.left;
+            dragState.offsetY = e.clientY - rect.top;
+
+            // Kurzes Gedrückthalten (160ms bei Touch, 120ms bei Maus)
+            const delay = e.pointerType === 'touch' ? 160 : 120;
+            dragState.timer = setTimeout(() => {
+                startDraggingCard(card, el, rect, e.clientX, e.clientY);
+            }, delay);
+
+            window.addEventListener('pointermove', onGlobalPointerMove, { passive: false });
+            window.addEventListener('pointerup', onGlobalPointerUp);
+            window.addEventListener('pointercancel', onGlobalPointerUp);
+        }
+
+        function startDraggingCard(card, el, rect, clientX, clientY) {
+            dragState.active = true;
+            dragState.suppressClick = true;
+
+            // Kleines haptisches Feedback auf Touch-Geräten
+            if (navigator.vibrate) {
+                try { navigator.vibrate(18); } catch (_) {}
+            }
+
+            el.classList.add('is-drag-source');
+
+            // Ghost-Karte erstellen, die dem Finger/Mauszeiger folgt
+            const ghost = createCardElement(card, { noHover: true });
+            ghost.classList.add('drag-ghost');
+            ghost.style.width = `${rect.width}px`;
+            ghost.style.height = `${rect.height}px`;
+            ghost.style.left = `${clientX - dragState.offsetX}px`;
+            ghost.style.top = `${clientY - dragState.offsetY}px`;
+            document.body.appendChild(ghost);
+            dragState.ghostEl = ghost;
+
+            // Einfüge-Indikator erstellen
+            const indicator = document.createElement('div');
+            indicator.className = 'insert-indicator';
+            dragState.indicatorEl = indicator;
+        }
+
+        function onGlobalPointerMove(e) {
+            if (!dragState.active) {
+                // Wenn vor Ablauf des Long-Press zu stark bewegt wird, Timer abbrechen
+                const dx = e.clientX - dragState.startX;
+                const dy = e.clientY - dragState.startY;
+                if (Math.hypot(dx, dy) > 10) {
+                    cancelPendingDrag();
+                }
+                return;
+            }
+
+            e.preventDefault();
+
+            if (dragState.ghostEl) {
+                dragState.ghostEl.style.left = `${e.clientX - dragState.offsetX}px`;
+                dragState.ghostEl.style.top = `${e.clientY - dragState.offsetY}px`;
+            }
+
+            // Prüfe ob über Ablagestapel (Drop-Zone zum Abwerfen)
+            const discardSlot = document.getElementById('discard-pile-slot');
+            const dRect = discardSlot.getBoundingClientRect();
+            const isOverDiscard =
+                e.clientX >= dRect.left - 18 &&
+                e.clientX <= dRect.right + 18 &&
+                e.clientY >= dRect.top - 18 &&
+                e.clientY <= dRect.bottom + 18;
+
+            const canDiscardNow = currentPlayerIndex === 0 && turnPhase === 'play';
+            dragState.overDiscard = isOverDiscard && canDiscardNow;
+            discardSlot.classList.toggle('drop-zone-active', dragState.overDiscard);
+
+            // Einfügeposition in der Hand berechnen
+            const container = document.getElementById('player-hand');
+            if (dragState.indicatorEl && dragState.indicatorEl.parentNode) {
+                dragState.indicatorEl.remove();
+            }
+
+            if (!dragState.overDiscard) {
+                const cards = Array.from(container.querySelectorAll('.playing-card'));
+                let insertIdx = cards.length;
+                for (let i = 0; i < cards.length; i++) {
+                    const r = cards[i].getBoundingClientRect();
+                    if (e.clientX < r.left + r.width / 2) {
+                        insertIdx = i;
+                        break;
+                    }
+                }
+                dragState.targetIndex = insertIdx;
+
+                if (dragState.indicatorEl) {
+                    if (insertIdx < cards.length) {
+                        container.insertBefore(dragState.indicatorEl, cards[insertIdx]);
+                    } else {
+                        container.appendChild(dragState.indicatorEl);
+                    }
+                }
+            }
+        }
+
+        function onGlobalPointerUp() {
+            const wasActive = dragState.active;
+            const cardId = dragState.cardId;
+            const fromIndex = dragState.cardIndex;
+            let toIndex = dragState.targetIndex;
+            const dropOnDiscard = dragState.overDiscard;
+
+            cleanupDragVisuals();
+
+            if (!wasActive || !cardId) {
+                cancelPendingDrag();
+                return;
+            }
+
+            // 1. Direkt abwerfen auf Ablagestapel
+            if (dropOnDiscard && currentPlayerIndex === 0 && turnPhase === 'play') {
+                selectedCardIds.clear();
+                selectedCardIds.add(cardId);
+                playerDiscard();
+                return;
+            }
+
+            // 2. Karte in der Hand neu einsortieren
+            const hand = players[0].hand;
+            if (fromIndex >= 0 && fromIndex < hand.length && toIndex >= 0) {
+                if (toIndex > fromIndex) toIndex--;
+                if (toIndex !== fromIndex) {
+                    const [moved] = hand.splice(fromIndex, 1);
+                    hand.splice(toIndex, 0, moved);
+                }
+            }
+            renderPlayerHand();
+            updateActionButtons();
+        }
+
+        function cleanupDragVisuals() {
+            if (dragState.timer) {
+                clearTimeout(dragState.timer);
+                dragState.timer = null;
+            }
+            if (dragState.ghostEl) {
+                dragState.ghostEl.remove();
+                dragState.ghostEl = null;
+            }
+            if (dragState.indicatorEl && dragState.indicatorEl.parentNode) {
+                dragState.indicatorEl.remove();
+            }
+            if (dragState.sourceEl) {
+                dragState.sourceEl.classList.remove('is-drag-source');
+                dragState.sourceEl = null;
+            }
+            const discardSlot = document.getElementById('discard-pile-slot');
+            if (discardSlot) {
+                discardSlot.classList.remove('drop-zone-active');
+            }
+            dragState.active = false;
+            dragState.overDiscard = false;
+            window.removeEventListener('pointermove', onGlobalPointerMove);
+            window.removeEventListener('pointerup', onGlobalPointerUp);
+            window.removeEventListener('pointercancel', onGlobalPointerUp);
+        }
+
+        function cancelPendingDrag() {
+            cleanupDragVisuals();
+            dragState.cardId = null;
+            dragState.cardIndex = -1;
+        }
+
+        function updateActionButtons() {
+            const p = players[0];
+            const isMyTurnPlay = currentPlayerIndex === 0 && turnPhase === 'play';
+            const selected = p.hand.filter(c => selectedCardIds.has(c.id));
+
+            const btnMeld = document.getElementById('btn-meld');
+            const btnDiscard = document.getElementById('btn-discard');
+            btnMeld.disabled = !(isMyTurnPlay && selected.length >= 3);
+            btnDiscard.disabled = !(isMyTurnPlay && selected.length === 1);
+
+            const ptsBadge = document.getElementById('selection-points');
+            if (selected.length > 0) {
+                const ev = evaluateMeld(selected);
+                const pts = ev.valid ? ev.points : selected.reduce((s, c) => s + getHandCardPoints(c), 0);
+                ptsBadge.textContent = ev.valid ? `Gültig: ${pts} Pkt.` : `Auswahl: ${pts} Pkt.`;
+                ptsBadge.classList.remove('hidden');
+            } else {
+                ptsBadge.classList.add('hidden');
+            }
+
+            const statusBadge = document.getElementById('player-status-badge');
+            if (p.hasMelded) {
+                statusBadge.textContent = 'Rausgekommen ✓';
+                statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-600/30 text-emerald-200 border border-emerald-400/40';
+            } else {
+                statusBadge.textContent = 'Nicht rausgekommen (40 Pkt.)';
+                statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-700 text-slate-200';
+            }
+
+            const phaseInd = document.getElementById('phase-indicator');
+            if (currentPlayerIndex === 0) {
+                phaseInd.textContent = turnPhase === 'draw' ? 'Dein Zug: Karte ziehen' : 'Dein Zug: Auslegen oder abwerfen';
+            } else {
+                phaseInd.textContent = `${players[currentPlayerIndex].name} ist am Zug...`;
+            }
+
+            document.getElementById('round-badge').textContent = `Runde ${roundNumber}`;
+        }
+
+        function renderAll() {
+            renderBots();
+            renderCenter();
+            renderPlayerHand();
+            updateActionButtons();
+        }
     </script>
 </body>
 </html>
-
