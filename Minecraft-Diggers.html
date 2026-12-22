@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Minecraft Diggers</title>
 <style>
+  /* Farbvariablen für Wände, Höhlenhintergrund und Buttons (passen sich je Dimension an) */
   :root {
     --wall: #4a4a4e;
     --wall-dark: #323236;
@@ -41,13 +42,12 @@
     align-items: center;
   }
 
-  /* Responsive Phone & Tablet Frame (up to 680px wide) */
+  /* Vertikales Layout für Handy und hochkant/quer genutzte Tablets (bis 680px Breite) */
   #game-wrap {
     position: relative;
     width: 100%;
     max-width: 680px;
-    height: 100vh;
-    max-height: 100vh;
+    height: 100%;
     display: flex;
     background: var(--cave);
     overflow: hidden;
@@ -55,7 +55,7 @@
   }
 
   .side-wall {
-    width: clamp(24px, 5vw, 44px);
+    width: clamp(22px, 4.5vw, 42px);
     height: 100%;
     background:
       linear-gradient(135deg, rgba(255,255,255,0.06) 25%, transparent 25%) 0 0 / 18px 18px,
@@ -75,6 +75,8 @@
     position: relative;
     flex: 1;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
     overflow: hidden;
     background: linear-gradient(180deg, var(--cave-light) 0%, var(--cave) 55%, var(--cave-dark) 100%);
   }
@@ -88,15 +90,16 @@
     z-index: 1;
   }
 
-  /* Top HUD */
+  /* Oberes HUD: Rebirth links, Dimension + Top-Tiefe mittig, Währungen rechts */
   #hud-top {
     position: absolute;
-    top: 12px;
-    left: 12px;
-    right: 12px;
+    top: 10px;
+    left: 10px;
+    right: 10px;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 6px;
     z-index: 20;
     pointer-events: none;
   }
@@ -109,14 +112,14 @@
   }
 
   .icon-btn {
-    width: clamp(46px, 9vw, 56px);
-    height: clamp(46px, 9vw, 56px);
+    width: clamp(44px, 9vw, 54px);
+    height: clamp(44px, 9vw, 54px);
     border-radius: 14px;
     border: 3px solid #451a03;
     background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
     box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), 0 4px 0 #b45309;
     color: #fff;
-    font-size: clamp(22px, 4.5vw, 28px);
+    font-size: clamp(20px, 4.5vw, 26px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -142,10 +145,10 @@
     background: rgba(25, 18, 38, 0.9);
     border: 2px solid #fff;
     border-radius: 12px;
-    padding: 5px 12px;
+    padding: 4px 10px;
     color: #fff;
     font-weight: 900;
-    font-size: clamp(16px, 3.2vw, 20px);
+    font-size: clamp(14px, 3.2vw, 19px);
     text-shadow: 1px 1px 0 #000;
     box-shadow: 0 3px 0 rgba(0,0,0,0.4);
   }
@@ -154,7 +157,91 @@
     color: #fef08a;
   }
 
-  /* Surface UI */
+  /* Dimensions-Themes */
+  #game-wrap.dim-nether {
+    --wall: #581c1c;
+    --wall-dark: #2e0b0b;
+    --cave: #7f1d1d;
+    --cave-light: #991b1b;
+    --cave-dark: #450a0a;
+  }
+  #game-wrap.dim-end {
+    --wall: #2e1065;
+    --wall-dark: #14052e;
+    --cave: #1e1b4b;
+    --cave-light: #312e81;
+    --cave-dark: #09071a;
+  }
+
+  .hud-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    pointer-events: auto;
+    max-width: 190px;
+  }
+  .dim-badge {
+    background: rgba(18, 12, 30, 0.92);
+    border: 2px solid #c084fc;
+    border-radius: 99px;
+    padding: 3px 12px;
+    color: #fff;
+    font-weight: 900;
+    font-size: clamp(11px, 2.5vw, 13px);
+    text-shadow: 1px 1px 0 #000;
+    white-space: nowrap;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+  }
+  .dim-prog-wrap {
+    width: 124px;
+    height: 10px;
+    background: rgba(0,0,0,0.65);
+    border: 1.5px solid rgba(255,255,255,0.65);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .dim-prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4ade80, #fde047);
+    transition: width 0.2s ease;
+  }
+  .dim-goal-text {
+    font-size: 10px;
+    font-weight: 900;
+    color: #fef08a;
+    text-shadow: 0 1px 2px #000;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .dim-tabs {
+    display: flex;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .dim-tab {
+    padding: 3px 8px;
+    font-size: 12px;
+    border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.4);
+    background: rgba(20, 14, 34, 0.85);
+    color: #fff;
+    cursor: pointer;
+    font-weight: 900;
+  }
+  .dim-tab.active {
+    border-color: #fde047;
+    background: #7c3aed;
+    box-shadow: 0 0 8px rgba(253, 224, 71, 0.55);
+  }
+  .dim-tab.locked {
+    opacity: 0.4;
+    cursor: not-allowed;
+    filter: grayscale(1);
+  }
+
+  /* Oberflächen-Inventar & Steuerungs-Buttons */
   #surface-ui {
     position: absolute;
     inset: 0;
@@ -162,7 +249,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    padding-bottom: clamp(110px, 16vh, 145px);
+    padding-bottom: clamp(92px, 13vh, 132px);
     z-index: 10;
     transition: opacity 0.22s, transform 0.22s;
   }
@@ -178,15 +265,15 @@
     box-shadow: inset 3px 3px 0 #fff, inset -3px -3px 0 #555, 0 8px 0 rgba(0,0,0,0.35);
     padding: clamp(6px, 1.5vw, 10px);
     border-radius: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     width: fit-content;
-    max-width: 94%;
+    max-width: 96%;
   }
 
   #inv-grid {
     display: grid;
-    grid-template-columns: repeat(5, clamp(50px, 13.5vw, 76px));
-    grid-template-rows: repeat(3, clamp(50px, 13.5vw, 76px));
+    grid-template-columns: repeat(5, clamp(48px, 12.5vw, 76px));
+    grid-template-rows: repeat(3, clamp(48px, 12.5vw, 76px));
     gap: clamp(4px, 1vw, 6px);
   }
 
@@ -237,10 +324,11 @@
     opacity: 0.3;
     transform: scale(0.9);
   }
+
   #drag-ghost {
     position: fixed;
-    width: 62px;
-    height: 62px;
+    width: 60px;
+    height: 60px;
     pointer-events: none;
     z-index: 999;
     display: none;
@@ -249,6 +337,7 @@
     image-rendering: crisp-edges;
     filter: drop-shadow(0 8px 12px rgba(0,0,0,0.65));
   }
+
   .slot .tier-badge {
     position: absolute;
     top: 2px;
@@ -261,8 +350,8 @@
     pointer-events: none;
   }
   .slot img.head-img {
-    width: 74%;
-    height: 74%;
+    width: 76%;
+    height: 76%;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
     filter: drop-shadow(0 2px 2px rgba(0,0,0,0.45));
@@ -283,25 +372,25 @@
     font-size: clamp(12px, 2.5vw, 15px);
     padding: 3px 14px;
     border-radius: 99px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .btn-buy {
-    width: clamp(176px, 38vw, 224px);
-    height: clamp(48px, 9.5vw, 58px);
+    width: clamp(174px, 38vw, 224px);
+    height: clamp(46px, 9.5vw, 56px);
     border-radius: 14px;
     border: 3px solid #fff;
     background: linear-gradient(180deg, #b855ff 0%, var(--purple) 100%);
     box-shadow: 0 5px 0 var(--purple-dark), 0 8px 14px rgba(0,0,0,0.3);
     color: #fff;
-    font-size: clamp(18px, 3.6vw, 22px);
+    font-size: clamp(17px, 3.6vw, 21px);
     font-weight: 900;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
     cursor: pointer;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .btn-buy:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--purple-dark); }
   .btn-buy:disabled { filter: grayscale(0.75); opacity: 0.65; cursor: not-allowed; }
@@ -315,14 +404,14 @@
   }
 
   .btn-drop {
-    width: clamp(204px, 44vw, 256px);
-    height: clamp(58px, 11vw, 70px);
+    width: clamp(200px, 44vw, 256px);
+    height: clamp(56px, 11vw, 68px);
     border-radius: 16px;
     border: 4px solid #fff;
     background: linear-gradient(180deg, #62ec4b 0%, var(--green) 100%);
     box-shadow: 0 6px 0 var(--green-dark), 0 10px 18px rgba(0,0,0,0.35);
     color: #fff;
-    font-size: clamp(26px, 5vw, 32px);
+    font-size: clamp(24px, 5vw, 32px);
     font-weight: 900;
     letter-spacing: 1px;
     text-shadow: 0 2px 0 #14530b;
@@ -339,7 +428,7 @@
     background: rgba(15, 10, 28, 0.85);
     color: #fff;
     font-weight: 900;
-    font-size: clamp(14px, 2.8vw, 18px);
+    font-size: clamp(13px, 2.8vw, 17px);
     padding: 6px 18px;
     border-radius: 99px;
     border: 2px solid #a855f7;
@@ -352,10 +441,10 @@
     top: 38%;
     left: 50%;
     transform: translate(-50%, -50%) scale(0.8);
-    background: rgba(20, 14, 34, 0.94);
+    background: rgba(20, 14, 34, 0.95);
     border: 4px solid #fde047;
     border-radius: 18px;
-    padding: 18px 28px;
+    padding: 18px 26px;
     color: #fff;
     text-align: center;
     font-weight: 900;
@@ -364,15 +453,16 @@
     pointer-events: none;
     transition: opacity 0.22s, transform 0.22s;
     box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+    min-width: 220px;
   }
   #run-banner.show {
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
   }
-  #run-banner h2 { margin: 0 0 6px 0; color: #fde047; font-size: 24px; }
-  #run-banner p { margin: 0; font-size: 16px; }
+  #run-banner h2 { margin: 0 0 6px 0; color: #fde047; font-size: 22px; }
+  #run-banner p { margin: 0; font-size: 15px; }
 
-  /* Rebirth Modal */
+  /* Rebirth-Dialog */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -451,7 +541,7 @@
   }
   .btn-open-tree:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--purple-dark); }
 
-  /* Fullscreen Pan & Drag Upgrade Tree */
+  /* Vollbild-Upgrade-Tree mit freiem Wischen/Ziehen */
   #fullscreen-tree {
     position: fixed;
     inset: 0;
@@ -622,10 +712,22 @@
   <div id="main-area">
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Top HUD -->
+    <!-- Oberes HUD -->
     <div id="hud-top">
       <div class="hud-left">
         <button class="icon-btn" id="btn-rebirth-open" title="Rebirth">🔄</button>
+      </div>
+      <div class="hud-center">
+        <div class="dim-badge" id="ui-dim-badge">🌍 Oberwelt</div>
+        <div class="dim-prog-wrap">
+          <div class="dim-prog-fill" id="ui-dim-prog"></div>
+        </div>
+        <div class="dim-goal-text" id="ui-dim-goal">Ziel: 0 / 39 Reihen</div>
+        <div class="dim-tabs" id="ui-dim-tabs">
+          <button class="dim-tab active" data-dim="0" title="Oberwelt">🌍</button>
+          <button class="dim-tab locked" data-dim="1" title="Nether">🔥</button>
+          <button class="dim-tab locked" data-dim="2" title="Das Ende">🌌</button>
+        </div>
       </div>
       <div class="hud-right">
         <div class="currency-pill"><span>◆</span><span id="ui-crystals">150</span></div>
@@ -633,7 +735,7 @@
       </div>
     </div>
 
-    <!-- Surface UI -->
+    <!-- Inventar & Steuerung an der Oberfläche -->
     <div id="surface-ui">
       <div class="inv-panel">
         <div id="inv-grid"></div>
@@ -665,7 +767,7 @@
       <button class="close-btn" id="close-rebirth">X</button>
     </div>
     <div class="rebirth-info">
-      <p style="margin:0 0 8px 0; font-size:14px;">Setze deine Kristalle, dein Feld und die Schichten zurück, um <b>Rebirth-Sterne (★)</b> für den Upgrade-Tree zu erhalten!</p>
+      <p style="margin:0 0 8px 0; font-size:14px;">Setze deine Kristalle, dein Feld und die Schichten zurück, um <b>Rebirth-Tokens (★)</b> für den Upgrade-Tree zu erhalten!</p>
       <div style="font-size:24px; font-weight:900; color:#fde047;">+ <span id="rebirth-gain">0</span> ★</div>
       <div style="font-size:12px; color:#d8b4fe; margin-top:6px;">Nächster Stern bei insgesamt: ◆ <span id="rebirth-req">1.500</span></div>
     </div>
@@ -674,7 +776,7 @@
   </div>
 </div>
 
-<!-- Fullscreen Pan & Drag Upgrade Tree -->
+<!-- Vollbild-Upgrade-Tree -->
 <div id="fullscreen-tree">
   <div id="tree-hud-top">
     <div class="tree-stars-badge">★ <span id="tree-stars">0</span></div>
@@ -692,60 +794,95 @@
   <div id="tree-hint-bar">Wischen = Bewegen • Tippen = Kaufen • Gedrückt halten = Info</div>
 </div>
 
-<!-- Floating Ghost for Drag-and-Drop Merging -->
+<!-- Schwebende Vorschau beim Drag-and-Drop -->
 <img id="drag-ghost" alt="Drag Ghost">
 
 <script>
 (() => {
+  'use strict';
+
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
   const mainArea = document.getElementById('main-area');
+  const gameWrap = document.getElementById('game-wrap');
+  const dragGhost = document.getElementById('drag-ghost');
 
-  // --- 8x8 PIXEL-ART MINECRAFT MOB HEADS ---
+  // --- 8x8 PIXEL-ART MINECRAFT MOB-KÖPFE ---
   const PIXEL_MAPS = {
-    1: { p: { g:'#53b247', d:'#3b8c32', l:'#73d665', b:'#111' },
-         g: ['glggdglg','ggdgggdl','gbbggbbg','gbbggbbg','gggbbggg','ggbbbbgg','ggbbbbgg','ggbggbgg'] },
-    2: { p: { g:'#5c8c42', d:'#436930', l:'#73ab54', b:'#111', m:'#2c4720' },
-         g: ['glgddglg','dggglggd','gggggggg','gbbggbbg','gggmmggg','ggmmmmgg','ggmggmgg','dggggggd'] },
-    3: { p: { w:'#e8e8e8', d:'#bdbdbd', l:'#fff', b:'#222', m:'#555' },
-         g: ['wwlwwdww','wdwwwwlw','wwwwwwww','wbbwwbbw','wwwmmwww','wbbbbbbw','wddddddw','wdwwwwdw'] },
-    4: { p: { s:'#2b2525', d:'#1a1515', l:'#423939', r:'#dc2626', e:'#7f1d1d' },
-         g: ['sdsllsds','dssssssd','ssrssrss','srererss','srrssrrs','sddssdds','ssllllss','dsddddsd'] },
-    5: { p: { k:'#141414', d:'#0a0a0a', l:'#242424', p:'#e879f9', m:'#a855f7' },
-         g: ['klkdkklk','dkkkkkkd','kkkkkkkk','kmpkkpmk','kkkkkkkk','kdkkkdkk','kkdllkdk','kkkkkkkk'] },
-    6: { p: { k:'#1e1e1e', d:'#101010', l:'#3a3a3a', w:'#d1d5db', m:'#52525b' },
-         g: ['klkdkklk','dkllllkd','kkkkkkkk','kwwkkwwk','kkkmmkkk','kddddddk','kmkmkmkk','dkkkkkkd'] },
-    7: { p: { k:'#171717', d:'#09090b', l:'#312e81', p:'#f0abfc', m:'#c026d3', s:'#581c87' },
-         g: ['sklkkskl','dksdksdk','kksmmskk','kmpkkpmk','kkmkkmkk','kskkkksk','klsmslkk','dkkddkkd'] }
+    1: { // Creeper
+      p: { g: '#53b247', d: '#3b8c32', l: '#73d665', b: '#111111' },
+      g: ['glggdglg','ggdgggdl','gbbggbbg','gbbggbbg','gggbbggg','ggbbbbgg','ggbbbbgg','ggbggbgg']
+    },
+    2: { // Zombie
+      p: { g: '#5c8c42', d: '#436930', l: '#73ab54', b: '#111111', m: '#2c4720' },
+      g: ['glgddglg','dggglggd','gggggggg','gbbggbbg','gggmmggg','ggmmmmgg','ggmggmgg','dggggggd']
+    },
+    3: { // Skelett
+      p: { w: '#e8e8e8', d: '#bdbdbd', l: '#ffffff', b: '#222222', m: '#555555' },
+      g: ['wwlwwdww','wdwwwwlw','wwwwwwww','wbbwwbbw','wwwmmwww','wbbbbbbw','wddddddw','wdwwwwdw']
+    },
+    4: { // Spinne
+      p: { s: '#2b2525', d: '#1a1515', l: '#423939', r: '#dc2626', e: '#7f1d1d' },
+      g: ['sdsllsds','dssssssd','ssrssrss','srererss','srrssrrs','sddssdds','ssllllss','dsddddsd']
+    },
+    5: { // Enderman
+      p: { k: '#141414', d: '#0a0a0a', l: '#242424', p: '#e879f9', m: '#a855f7' },
+      g: ['klkdkklk','dkkkkkkd','kkkkkkkk','kmpkkpmk','kkkkkkkk','kdkkkdkk','kkdllkdk','kkkkkkkk']
+    },
+    6: { // Wither
+      p: { k: '#1e1e1e', d: '#101010', l: '#3a3a3a', w: '#d1d5db', m: '#52525b' },
+      g: ['klkdkklk','dkllllkd','kkkkkkkk','kwwkkwwk','kkkmmkkk','kddddddk','kmkmkmkk','dkkkkkkd']
+    },
+    7: { // Enderdrache
+      p: { k: '#171717', d: '#09090b', l: '#312e81', p: '#f0abfc', m: '#c026d3', s: '#581c87' },
+      g: ['sklkkskl','dksdksdk','kksmmskk','kmpkkpmk','kkmkkmkk','kskkkksk','klsmslkk','dkkddkkd']
+    }
   };
 
   function makeHeadCanvas(tier, size = 48) {
     const c = document.createElement('canvas');
-    c.width = 8; c.height = 8;
+    c.width = 8;
+    c.height = 8;
     const cx = c.getContext('2d');
-    const map = PIXEL_MAPS[tier];
+    const map = PIXEL_MAPS[tier] || PIXEL_MAPS[1];
     for (let y = 0; y < 8; y++) {
+      const row = map.g[y];
       for (let x = 0; x < 8; x++) {
-        cx.fillStyle = map.p[map.g[y][x]] || '#000';
+        cx.fillStyle = map.p[row[x]] || '#000';
         cx.fillRect(x, y, 1, 1);
       }
     }
     const out = document.createElement('canvas');
-    out.width = size; out.height = size;
+    out.width = size;
+    out.height = size;
     const ox = out.getContext('2d');
     ox.imageSmoothingEnabled = false;
     ox.drawImage(c, 0, 0, size, size);
     return out;
   }
 
+  function makeHeadSVGUrl(tier) {
+    const map = PIXEL_MAPS[tier] || PIXEL_MAPS[1];
+    let rects = '';
+    for (let y = 0; y < 8; y++) {
+      const row = map.g[y];
+      for (let x = 0; x < 8; x++) {
+        const col = map.p[row[x]] || '#000';
+        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`;
+      }
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges">${rects}</svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
   const HEAD_CANVASES = {};
   const HEAD_URLS = {};
   for (let t = 1; t <= 7; t++) {
     HEAD_CANVASES[t] = makeHeadCanvas(t, 48);
-    HEAD_URLS[t] = HEAD_CANVASES[t].toDataURL('image/png');
+    HEAD_URLS[t] = makeHeadSVGUrl(t);
   }
 
-  // --- MOBS & LAYERS ---
+  // --- MOB-WERTE (Schaden, Haltbarkeit, Bounce-Kraft) ---
   const MOBS = [
     { tier: 1, name: 'Creeper',     dmg: 1.5, hp: 5,  bounce: 215, rest: 0.62, trail: '#4ade80' },
     { tier: 2, name: 'Zombie',      dmg: 4,   hp: 7,  bounce: 240, rest: 0.66, trail: '#73ab54' },
@@ -756,32 +893,79 @@
     { tier: 7, name: 'Enderdrache', dmg: 260, hp: 22, bounce: 385, rest: 0.83, trail: '#c026d3' }
   ];
 
-  const LAYER_DEFS = [
-    { name: 'Gras',        rows: 1, hp: 2,   reward: 25,    color: '#6b4423', top: '#4caf50' },
-    { name: 'Erde',        rows: 5, hp: 3,   reward: 45,    color: '#7c5333', top: '#634025' },
-    { name: 'Stein',       rows: 5, hp: 8,   reward: 105,   color: '#7f8c8d', top: '#6c7a7a' },
-    { name: 'Holzbretter', rows: 5, hp: 18,  reward: 240,   color: '#c19a6b', top: '#a67c52' },
-    { name: 'Kohleerz',    rows: 5, hp: 36,  reward: 520,   color: '#5d6d7e', speck: '#111111' },
-    { name: 'Eisenerz',    rows: 5, hp: 72,  reward: 1100,  color: '#707b7c', speck: '#e5b899' },
-    { name: 'Goldblock',   rows: 5, hp: 145, reward: 2500,  color: '#f1c40f', top: '#f9e79f' },
-    { name: 'Diamant',     rows: 5, hp: 290, reward: 5800,  color: '#38bdf8', top: '#bae6fd' },
-    { name: 'Obsidian',    rows: 5, hp: 580, reward: 14000, color: '#2e1065', top: '#581c87' }
+  // --- 3 DIMENSIONEN: OBERWELT -> NETHER -> DAS ENDE ---
+  const DIMENSIONS = [
+    {
+      id: 0,
+      name: 'Oberwelt',
+      icon: '🌍',
+      cssClass: '',
+      bonusStars: 2,
+      conquerTitle: '🌀 Nether-Portal geöffnet!',
+      conquerText: 'Oberwelt durchbrochen! +2 ★',
+      layers: [
+        { name: 'Gras',        rows: 1, hp: 2,   reward: 25,    color: '#6b4423', top: '#4caf50' },
+        { name: 'Erde',        rows: 5, hp: 3,   reward: 45,    color: '#7c5333', top: '#634025' },
+        { name: 'Stein',       rows: 5, hp: 8,   reward: 105,   color: '#7f8c8d', top: '#6c7a7a' },
+        { name: 'Holzbretter', rows: 5, hp: 18,  reward: 240,   color: '#c19a6b', top: '#a67c52' },
+        { name: 'Kohleerz',    rows: 5, hp: 36,  reward: 520,   color: '#5d6d7e', speck: '#111111' },
+        { name: 'Eisenerz',    rows: 5, hp: 72,  reward: 1100,  color: '#707b7c', speck: '#e5b899' },
+        { name: 'Goldblock',   rows: 5, hp: 145, reward: 2500,  color: '#f1c40f', top: '#f9e79f' },
+        { name: 'Diamant',     rows: 5, hp: 290, reward: 5800,  color: '#38bdf8', top: '#bae6fd' },
+        { name: 'Obsidian',    rows: 3, hp: 520, reward: 14000, color: '#2e1065', top: '#9333ea' }
+      ]
+    },
+    {
+      id: 1,
+      name: 'Nether',
+      icon: '🔥',
+      cssClass: 'dim-nether',
+      bonusStars: 5,
+      conquerTitle: '✨ End-Portal geöffnet!',
+      conquerText: 'Nether bezwungen! +5 ★',
+      layers: [
+        { name: 'Netherrack',      rows: 5, hp: 180,  reward: 6500,   color: '#7f1d1d', top: '#b91c1c' },
+        { name: 'Seelensand',      rows: 5, hp: 320,  reward: 11000,  color: '#451a03', speck: '#292524' },
+        { name: 'Netherziegel',    rows: 5, hp: 560,  reward: 19000,  color: '#3b0764', top: '#581c87' },
+        { name: 'Quarzerz',        rows: 5, hp: 900,  reward: 32000,  color: '#881337', speck: '#f5f5f4' },
+        { name: 'Glowstone',       rows: 5, hp: 1400, reward: 52000,  color: '#d97706', speck: '#fef08a' },
+        { name: 'Antiker Schrott', rows: 5, hp: 2100, reward: 85000,  color: '#57534e', top: '#78350f' },
+        { name: 'Magmablock',      rows: 4, hp: 3000, reward: 140000, color: '#991b1b', speck: '#facc15' }
+      ]
+    },
+    {
+      id: 2,
+      name: 'Das Ende',
+      icon: '🌌',
+      cssClass: 'dim-end',
+      bonusStars: 10,
+      conquerTitle: '🏆 Ende bezwungen!',
+      conquerText: 'Alle Dimensionen geschafft! +10 ★',
+      layers: [
+        { name: 'Endstein',       rows: 5, hp: 2600,  reward: 160000,  color: '#fef9c3', speck: '#d4d4aa' },
+        { name: 'Purpur-Block',   rows: 5, hp: 4200,  reward: 260000,  color: '#a855f7', top: '#d8b4fe' },
+        { name: 'Endsteinziegel', rows: 5, hp: 6500,  reward: 420000,  color: '#e5e7eb', top: '#fef08a' },
+        { name: 'Chorus-Block',   rows: 5, hp: 9800,  reward: 680000,  color: '#6b21a8', speck: '#f0abfc' },
+        { name: 'Obsidian-Säule', rows: 5, hp: 14500, reward: 1100000, color: '#1e1b4b', top: '#4c1d95' },
+        { name: 'End-Kristall',   rows: 4, hp: 21000, reward: 1800000, color: '#c026d3', speck: '#f5d0fe' }
+      ]
+    }
   ];
 
-  // Radial Fog-of-War Tree coordinates inside 1400x1400 world
+  // --- RADIALER FOG-OF-WAR UPGRADE-TREE ---
   const TREE_DEFS = [
-    { id: 'crystals', icon: '💎', x: 700, y: 700, title: 'Kristall-Boost',    desc: '+45% Kristalle pro Block',   max: 10, baseCost: 1, req: null },
-    { id: 'dmg',      icon: '⚔️', x: 520, y: 700, title: 'Mehr Schaden',      desc: '+40% Kopf-Schaden',          max: 10, baseCost: 2, req: 'crystals' },
-    { id: 'dur',      icon: '🛡️', x: 880, y: 700, title: 'Mehr Hüpfer',       desc: '+2 Haltbarkeit je Kopf',     max: 8,  baseCost: 2, req: 'crystals' },
-    { id: 'bounce',   icon: '🌀', x: 700, y: 520, title: 'Besserer Bounce',   desc: '+15% Bounce-Kraft',          max: 6,  baseCost: 2, req: 'crystals' },
-    { id: 'startC',   icon: '💰', x: 700, y: 880, title: 'Start-Kapital',     desc: '+250 Start-Kristalle',       max: 6,  baseCost: 3, req: 'crystals' },
-    { id: 'crit',     icon: '💥', x: 340, y: 700, title: 'Kritische Treffer', desc: '+10% Chance auf 2x Schaden', max: 5,  baseCost: 4, req: 'dmg' },
-    { id: 'startMob', icon: '🐉', x: 1060,y: 700, title: 'Start-Tier',        desc: 'Kaufen startet +1 Tier',     max: 3,  baseCost: 5, req: 'dur' },
-    { id: 'fastDrop', icon: '⚡', x: 700, y: 340, title: 'Schnell-Drop',      desc: 'Köpfe fallen schneller',     max: 5,  baseCost: 3, req: 'bounce' },
-    { id: 'tokenMag', icon: '🌟', x: 700, y: 1060,title: 'Token-Magnet',      desc: '+20% mehr Rebirth-★',        max: 5,  baseCost: 4, req: 'startC' }
+    { id: 'crystals', icon: '💎', x: 700,  y: 700,  title: 'Kristall-Boost',    desc: '+45% Kristalle pro Block',   max: 10, baseCost: 1, req: null },
+    { id: 'dmg',      icon: '⚔️', x: 520,  y: 700,  title: 'Mehr Schaden',      desc: '+40% Kopf-Schaden',          max: 10, baseCost: 2, req: 'crystals' },
+    { id: 'dur',      icon: '🛡️', x: 880,  y: 700,  title: 'Mehr Hüpfer',       desc: '+2 Haltbarkeit je Kopf',     max: 8,  baseCost: 2, req: 'crystals' },
+    { id: 'bounce',   icon: '🌀', x: 700,  y: 520,  title: 'Besserer Bounce',   desc: '+15% Bounce-Kraft',          max: 6,  baseCost: 2, req: 'crystals' },
+    { id: 'startC',   icon: '💰', x: 700,  y: 880,  title: 'Start-Kapital',     desc: '+250 Start-Kristalle',       max: 6,  baseCost: 3, req: 'crystals' },
+    { id: 'crit',     icon: '💥', x: 340,  y: 700,  title: 'Kritische Treffer', desc: '+10% Chance auf 2x Schaden', max: 5,  baseCost: 4, req: 'dmg' },
+    { id: 'startMob', icon: '🐉', x: 1060, y: 700,  title: 'Start-Tier',        desc: 'Kaufen startet +1 Tier',     max: 3,  baseCost: 5, req: 'dur' },
+    { id: 'fastDrop', icon: '⚡', x: 700,  y: 340,  title: 'Schnell-Drop',      desc: 'Köpfe fallen schneller',     max: 5,  baseCost: 3, req: 'bounce' },
+    { id: 'tokenMag', icon: '🌟', x: 700,  y: 1060, title: 'Token-Magnet',      desc: '+20% mehr Rebirth-★',        max: 5,  baseCost: 4, req: 'startC' }
   ];
 
-  // --- STATE ---
+  // --- SPIELZUSTAND ---
   const state = {
     crystals: 150,
     lifetimeCrystals: 150,
@@ -792,9 +976,13 @@
     grid: new Array(15).fill(null),
     buyCount: 0,
     selectedSlot: null,
-    dragSourceSlot: null,
     lastPopSlot: -1,
-    phase: 'READY', // READY | DROPPING | RETURNING
+    phase: 'READY', // 'READY' | 'DROPPING' | 'RETURNING'
+    currentDim: 0,
+    maxUnlockedDim: 0,
+    // Speichert pro Dimension die höchste jemals erreichte Tiefe (Top-Tiefe), sinkt nie bei Bounce/Lift
+    maxDepthPerDim: [0, 0, 0],
+    pendingDimBanner: null,
     tree: { crystals: 0, dmg: 0, dur: 0, bounce: 0, startC: 0, crit: 0, startMob: 0, fastDrop: 0, tokenMag: 0 }
   };
   state.grid[0] = 1;
@@ -803,28 +991,76 @@
   const COLS = 5;
   let BLOCK_SIZE = 60;
   let SURFACE_Y = 480;
-  let blocks = [], activeHeads = [], particles = [], popups = [], liftLines = [], dropQueue = [];
-  let dropTimer = 0, cameraY = 0, returnStartCam = 0, returnProgress = 0, runEarned = 0;
+  let blocks = [];
+  let activeHeads = [];
+  let particles = [];
+  let popups = [];
+  let liftLines = [];
+  let dropQueue = [];
+  let dropTimer = 0;
+  let cameraY = 0;
+  let returnStartCam = 0;
+  let returnProgress = 0;
+  let runEarned = 0;
 
-  // Tree Pan State
-  let treePanX = 0, treePanY = 0;
-  let isPanningTree = false, panStartX = 0, panStartY = 0, panOriginX = 0, panOriginY = 0;
+  // Drag-and-Drop Zustand für Inventar-Slots
+  let dragState = {
+    active: false,
+    sourceIdx: null,
+    tier: null,
+    startX: 0,
+    startY: 0,
+    moved: false,
+    hoverIdx: null
+  };
 
-  // Strict Pointer Drag-and-Drop Merge State
-  const dragGhost = document.getElementById('drag-ghost');
-  let activeDrag = null; // { fromIdx, tier, startX, startY, moved, hoverIdx }
-  let activeSlotEls = [];
+  // Pan/Drag Zustand für Vollbild-Upgrade-Tree
+  let treePan = {
+    x: 0,
+    y: 0,
+    dragging: false,
+    startX: 0,
+    startY: 0,
+    moved: false
+  };
 
-  // --- HELPERS ---
-  const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'k' : Math.floor(n).toString();
-  const getBuyCost = () => Math.floor(50 * Math.pow(1.22, state.buyCount));
-  const getCrystalMult = () => 1 + state.tree.crystals * 0.45 + state.rebirths * 0.25;
-  const getDmgMult = () => 1 + state.tree.dmg * 0.40;
-  const getExtraDur = () => state.tree.dur * 2;
-  const getBounceMult = () => 1 + state.tree.bounce * 0.15;
-  const getGravity = () => 600 * (1 + state.tree.fastDrop * 0.14);
-  const getCritChance = () => state.tree.crit * 0.10;
-  const getStartTier = () => Math.min(MOBS.length, 1 + state.tree.startMob);
+  // --- HILFSFUNKTIONEN ---
+  function fmt(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
+    return Math.floor(n).toString();
+  }
+  function getCurrentDimDef() {
+    return DIMENSIONS[state.currentDim] || DIMENSIONS[0];
+  }
+  function getTotalRowsForDim(dimIdx = state.currentDim) {
+    const d = DIMENSIONS[dimIdx] || DIMENSIONS[0];
+    return d.layers.reduce((sum, l) => sum + l.rows, 0);
+  }
+  function getBuyCost() {
+    return Math.floor(50 * Math.pow(1.22, state.buyCount));
+  }
+  function getCrystalMult() {
+    return 1 + state.tree.crystals * 0.45 + state.rebirths * 0.25;
+  }
+  function getDmgMult() {
+    return 1 + state.tree.dmg * 0.40;
+  }
+  function getExtraDur() {
+    return state.tree.dur * 2;
+  }
+  function getBounceMult() {
+    return 1 + state.tree.bounce * 0.15;
+  }
+  function getGravity() {
+    return 600 * (1 + state.tree.fastDrop * 0.14);
+  }
+  function getCritChance() {
+    return state.tree.crit * 0.10;
+  }
+  function getStartTier() {
+    return Math.min(MOBS.length, 1 + state.tree.startMob);
+  }
   function getRebirthGain() {
     const req = 1500 * Math.pow(1.6, state.rebirths);
     if (state.lifetimeCrystals < req) return 0;
@@ -832,14 +1068,23 @@
     return Math.max(1, Math.floor(base * (1 + state.tree.tokenMag * 0.20)));
   }
 
-  // --- WORLD ---
+  function applyDimTheme() {
+    const dim = getCurrentDimDef();
+    gameWrap.classList.remove('dim-nether', 'dim-end');
+    if (dim.cssClass) gameWrap.classList.add(dim.cssClass);
+  }
+
+  // --- WELT & BLOCKSCHICHTEN ---
   function resize() {
-    canvas.width = mainArea.clientWidth || 360;
-    canvas.height = mainArea.clientHeight || 640;
-    BLOCK_SIZE = canvas.width / COLS;
-    SURFACE_Y = Math.max(410, canvas.height - Math.max(82, BLOCK_SIZE * 0.95));
-    if (blocks.length === 0) buildBlocks();
-    else {
+    const w = Math.max(240, mainArea.clientWidth || gameWrap.clientWidth - 64 || 360);
+    const h = Math.max(360, mainArea.clientHeight || gameWrap.clientHeight || 640);
+    canvas.width = w;
+    canvas.height = h;
+    BLOCK_SIZE = w / COLS;
+    SURFACE_Y = Math.max(380, h - 84);
+    if (blocks.length === 0) {
+      buildBlocks();
+    } else {
       for (const blk of blocks) {
         blk.x = blk.col * BLOCK_SIZE;
         blk.y = SURFACE_Y + blk.row * BLOCK_SIZE;
@@ -849,16 +1094,22 @@
 
   function buildBlocks() {
     blocks = [];
+    const dim = getCurrentDimDef();
     let rowIdx = 0;
-    for (const def of LAYER_DEFS) {
+    for (const def of dim.layers) {
       for (let r = 0; r < def.rows; r++) {
         for (let c = 0; c < COLS; c++) {
           blocks.push({
-            col: c, row: rowIdx,
+            col: c,
+            row: rowIdx,
             x: c * BLOCK_SIZE,
             y: SURFACE_Y + rowIdx * BLOCK_SIZE,
-            hp: def.hp, maxHp: def.hp, reward: def.reward,
-            hitShake: 0, hitFlash: 0, def
+            hp: def.hp,
+            maxHp: def.hp,
+            reward: def.reward,
+            hitShake: 0,
+            hitFlash: 0,
+            def
           });
         }
         rowIdx++;
@@ -866,21 +1117,31 @@
     }
   }
 
-  // --- UI ---
-  function mergeOrSwap(fromIdx, toIdx) {
-    if (fromIdx === null || toIdx === null || fromIdx === toIdx) return;
-    if (toIdx >= state.unlockedSlots) return;
-    const a = state.grid[fromIdx];
-    const b = state.grid[toIdx];
-    if (a !== null && a === b && a < MOBS.length) {
-      state.grid[toIdx] = a + 1;
-      state.grid[fromIdx] = null;
-      state.lastPopSlot = toIdx;
-    } else {
-      state.grid[toIdx] = a;
-      state.grid[fromIdx] = b;
-    }
-    state.selectedSlot = null;
+  // --- HUD & INVENTAR ---
+  function updateDimHUD() {
+    const dim = getCurrentDimDef();
+    const totalRows = getTotalRowsForDim();
+    const topDepth = Math.min(totalRows, state.maxDepthPerDim[state.currentDim] || 0);
+    const pct = totalRows > 0 ? Math.min(100, (topDepth / totalRows) * 100) : 0;
+
+    document.getElementById('ui-dim-badge').textContent = `${dim.icon} ${dim.name}`;
+    document.getElementById('ui-dim-prog').style.width = `${pct}%`;
+    document.getElementById('ui-dim-goal').textContent = `Top: ${topDepth} / ${totalRows} Reihen`;
+
+    document.querySelectorAll('#ui-dim-tabs .dim-tab').forEach(btn => {
+      const d = parseInt(btn.dataset.dim, 10);
+      btn.classList.toggle('active', d === state.currentDim);
+      btn.classList.toggle('locked', d > state.maxUnlockedDim);
+    });
+  }
+
+  function switchDimension(dimIdx) {
+    if (state.phase !== 'READY') return;
+    if (dimIdx < 0 || dimIdx >= DIMENSIONS.length || dimIdx > state.maxUnlockedDim) return;
+    state.currentDim = dimIdx;
+    cameraY = 0;
+    applyDimTheme();
+    buildBlocks();
     renderUI();
   }
 
@@ -888,11 +1149,13 @@
     document.getElementById('ui-crystals').textContent = fmt(state.crystals);
     document.getElementById('ui-stars').textContent = fmt(state.stars);
     document.getElementById('tree-stars').textContent = fmt(state.stars);
+    updateDimHUD();
 
     const used = state.grid.filter(x => x !== null).length;
     document.getElementById('ui-slot-count').textContent = `${used} / ${state.unlockedSlots}`;
 
-    document.getElementById('buy-head-img').src = HEAD_URLS[getStartTier()];
+    const startTier = getStartTier();
+    document.getElementById('buy-head-img').src = HEAD_URLS[startTier];
     const cost = getBuyCost();
     document.getElementById('ui-buy-cost').textContent = fmt(cost);
     const hasEmpty = state.grid.slice(0, state.unlockedSlots).some(x => x === null);
@@ -907,63 +1170,38 @@
 
     const gridEl = document.getElementById('inv-grid');
     gridEl.innerHTML = '';
-    activeSlotEls = [];
+
     for (let i = 0; i < 15; i++) {
       const div = document.createElement('div');
       div.className = 'slot';
       div.dataset.slotIndex = String(i);
+
       if (i >= state.unlockedSlots) {
         div.classList.add('locked');
         const unlockCost = state.slotCosts[i];
         div.innerHTML = `<span>🔒</span><span>◆${fmt(unlockCost)}</span>`;
-        div.onclick = () => {
-          if (state.phase === 'READY' && i === state.unlockedSlots && state.crystals >= unlockCost) {
+        div.addEventListener('click', () => {
+          if (state.phase !== 'READY') return;
+          if (i === state.unlockedSlots && state.crystals >= unlockCost) {
             state.crystals -= unlockCost;
             state.unlockedSlots++;
             renderUI();
           }
-        };
+        });
       } else {
         const tier = state.grid[i];
         if (state.selectedSlot === i) div.classList.add('selected');
         if (state.lastPopSlot === i) div.classList.add('pop-in');
+        if (dragState.active && dragState.sourceIdx === i) div.classList.add('dragging-source');
+
         if (tier !== null) {
           div.innerHTML = `<span class="tier-badge">${tier}</span><img class="head-img" src="${HEAD_URLS[tier]}" alt="Tier ${tier}">`;
+          div.addEventListener('pointerdown', (e) => startSlotDrag(e, i, tier));
+        } else {
+          div.addEventListener('click', () => handleSlotTap(i));
         }
-        div.addEventListener('pointerdown', e => {
-          if (state.phase !== 'READY') return;
-          if (state.grid[i] === null) return;
-          e.preventDefault();
-          activeDrag = {
-            fromIdx: i,
-            tier: state.grid[i],
-            startX: e.clientX,
-            startY: e.clientY,
-            moved: false,
-            hoverIdx: null
-          };
-          div.classList.add('dragging-source');
-          dragGhost.src = HEAD_URLS[state.grid[i]];
-          dragGhost.style.left = `${e.clientX}px`;
-          dragGhost.style.top = `${e.clientY}px`;
-          dragGhost.style.display = 'block';
-        });
-        div.onclick = () => {
-          if (activeDrag && activeDrag.moved) return;
-          if (state.phase !== 'READY') return;
-          if (state.selectedSlot === null) {
-            if (state.grid[i] !== null) state.selectedSlot = i;
-          } else if (state.selectedSlot === i) {
-            state.selectedSlot = null;
-          } else {
-            mergeOrSwap(state.selectedSlot, i);
-            return;
-          }
-          renderUI();
-        };
       }
       gridEl.appendChild(div);
-      activeSlotEls.push(div);
     }
     state.lastPopSlot = -1;
 
@@ -971,72 +1209,131 @@
     document.getElementById('depth-badge').style.display = state.phase === 'DROPPING' ? 'block' : 'none';
   }
 
-  // Global Pointer Handlers for Smooth Drag-and-Drop (Merge strictly on pointerup)
-  window.addEventListener('pointermove', e => {
-    if (!activeDrag) return;
-    const dx = e.clientX - activeDrag.startX;
-    const dy = e.clientY - activeDrag.startY;
-    if (Math.hypot(dx, dy) > 6) activeDrag.moved = true;
-
-    dragGhost.style.left = `${e.clientX}px`;
-    dragGhost.style.top = `${e.clientY}px`;
-
-    // Clear previous highlight
-    for (let i = 0; i < state.unlockedSlots; i++) {
-      if (activeSlotEls[i]) {
-        activeSlotEls[i].classList.remove('drag-over', 'merge-ready');
+  function handleSlotTap(i) {
+    if (state.phase !== 'READY') return;
+    if (state.selectedSlot === null) {
+      if (state.grid[i] !== null) state.selectedSlot = i;
+    } else if (state.selectedSlot === i) {
+      state.selectedSlot = null;
+    } else {
+      const a = state.grid[state.selectedSlot];
+      const b = state.grid[i];
+      if (a !== null && a === b && a < MOBS.length) {
+        state.grid[i] = a + 1;
+        state.grid[state.selectedSlot] = null;
+        state.selectedSlot = null;
+        state.lastPopSlot = i;
+      } else {
+        state.grid[i] = a;
+        state.grid[state.selectedSlot] = b;
+        state.selectedSlot = null;
       }
     }
+    renderUI();
+  }
 
-    // Find slot under pointer
-    let targetIdx = null;
-    const elUnder = document.elementFromPoint(e.clientX, e.clientY);
-    const slotEl = elUnder ? elUnder.closest('.slot') : null;
-    if (slotEl && slotEl.dataset.slotIndex !== undefined) {
-      const idx = parseInt(slotEl.dataset.slotIndex, 10);
-      if (idx < state.unlockedSlots && idx !== activeDrag.fromIdx) {
-        targetIdx = idx;
+  // --- DRAG & DROP MERGING (Nur beim Loslassen auf gleichem Kopf mergen) ---
+  function findSlotAtPoint(clientX, clientY) {
+    const slotEls = document.querySelectorAll('#inv-grid .slot');
+    for (let i = 0; i < slotEls.length; i++) {
+      if (i >= state.unlockedSlots) continue;
+      const r = slotEls[i].getBoundingClientRect();
+      if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+        return i;
+      }
+    }
+    return null;
+  }
+
+  function highlightDropTarget(targetIdx) {
+    const slotEls = document.querySelectorAll('#inv-grid .slot');
+    slotEls.forEach((el, idx) => {
+      el.classList.remove('drag-over', 'merge-ready');
+      if (targetIdx !== null && idx === targetIdx && idx !== dragState.sourceIdx) {
         const targetTier = state.grid[idx];
-        if (targetTier !== null && targetTier === activeDrag.tier && targetTier < MOBS.length) {
-          slotEl.classList.add('merge-ready'); // Glowing green/gold preview, NO instant merge!
+        if (targetTier !== null && targetTier === dragState.tier && targetTier < MOBS.length) {
+          el.classList.add('merge-ready');
         } else {
-          slotEl.classList.add('drag-over');
+          el.classList.add('drag-over');
         }
       }
+    });
+  }
+
+  function startSlotDrag(e, idx, tier) {
+    if (state.phase !== 'READY') return;
+    e.preventDefault();
+    dragState = {
+      active: true,
+      sourceIdx: idx,
+      tier,
+      startX: e.clientX,
+      startY: e.clientY,
+      moved: false,
+      hoverIdx: null
+    };
+    dragGhost.src = HEAD_URLS[tier];
+    dragGhost.style.left = `${e.clientX}px`;
+    dragGhost.style.top = `${e.clientY}px`;
+    dragGhost.style.display = 'none';
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    if (!dragState.active) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    if (!dragState.moved && Math.hypot(dx, dy) > 8) {
+      dragState.moved = true;
+      dragGhost.style.display = 'block';
+      const srcEl = document.querySelector(`#inv-grid .slot[data-slot-index="${dragState.sourceIdx}"]`);
+      if (srcEl) srcEl.classList.add('dragging-source');
     }
-    activeDrag.hoverIdx = targetIdx;
+    if (dragState.moved) {
+      dragGhost.style.left = `${e.clientX}px`;
+      dragGhost.style.top = `${e.clientY}px`;
+      const over = findSlotAtPoint(e.clientX, e.clientY);
+      dragState.hoverIdx = over;
+      highlightDropTarget(over);
+    }
   });
 
-  window.addEventListener('pointerup', () => {
-    if (!activeDrag) return;
-    const { fromIdx, hoverIdx, moved } = activeDrag;
+  window.addEventListener('pointerup', (e) => {
+    if (!dragState.active) return;
+    const wasMoved = dragState.moved;
+    const src = dragState.sourceIdx;
+    const target = wasMoved ? findSlotAtPoint(e.clientX, e.clientY) : null;
+
     dragGhost.style.display = 'none';
-    for (let i = 0; i < activeSlotEls.length; i++) {
-      if (activeSlotEls[i]) {
-        activeSlotEls[i].classList.remove('dragging-source', 'drag-over', 'merge-ready');
+    highlightDropTarget(null);
+    dragState.active = false;
+
+    if (!wasMoved) {
+      handleSlotTap(src);
+      return;
+    }
+
+    if (target !== null && target !== src) {
+      const a = state.grid[src];
+      const b = state.grid[target];
+      if (a !== null && a === b && a < MOBS.length) {
+        // Erst beim Loslassen auf dem Kopf mit demselben Level mergen!
+        state.grid[target] = a + 1;
+        state.grid[src] = null;
+        state.selectedSlot = null;
+        state.lastPopSlot = target;
+      } else {
+        state.grid[target] = a;
+        state.grid[src] = b;
+        state.selectedSlot = null;
       }
     }
-    activeDrag = null;
-    if (moved && hoverIdx !== null && state.phase === 'READY') {
-      mergeOrSwap(fromIdx, hoverIdx);
-    }
+    renderUI();
   });
 
-  window.addEventListener('pointercancel', () => {
-    if (!activeDrag) return;
-    dragGhost.style.display = 'none';
-    for (let i = 0; i < activeSlotEls.length; i++) {
-      if (activeSlotEls[i]) {
-        activeSlotEls[i].classList.remove('dragging-source', 'drag-over', 'merge-ready');
-      }
-    }
-    activeDrag = null;
-  });
-
-  // --- FULLSCREEN PAN & DRAG TREE ---
+  // --- VOLLBILD-UPGRADE-TREE (PAN & DRAG + GEDRÜCKT HALTEN) ---
   function applyTreeTransform() {
     const world = document.getElementById('tree-world');
-    world.style.transform = `translate(calc(-50% + ${treePanX}px), calc(-50% + ${treePanY}px))`;
+    world.style.transform = `translate(calc(-50% + ${treePan.x}px), calc(-50% + ${treePan.y}px))`;
   }
 
   function renderTree() {
@@ -1046,10 +1343,11 @@
     svg.innerHTML = '';
     layer.innerHTML = '';
     tooltip.classList.remove('show');
-    applyTreeTransform();
 
     const byId = {};
     TREE_DEFS.forEach(n => { byId[n.id] = n; });
+
+    // Radialer Fog-of-War: Wurzel (crystals) sichtbar; Nachbarn erst sichtbar, wenn Eltern-Upgrade >= 1 gekauft wurde
     const visibleNodes = TREE_DEFS.filter(n => !n.req || (state.tree[n.req] || 0) >= 1);
 
     for (const node of visibleNodes) {
@@ -1062,7 +1360,7 @@
       line.setAttribute('y2', String(node.y));
       const isLit = (state.tree[node.id] || 0) >= 1;
       line.setAttribute('stroke', isLit ? '#fde047' : '#6b7280');
-      line.setAttribute('stroke-width', isLit ? '10' : '6');
+      line.setAttribute('stroke-width', isLit ? '6' : '4');
       line.setAttribute('stroke-linecap', 'round');
       svg.appendChild(line);
     }
@@ -1081,7 +1379,9 @@
         <span class="rn-cost">${isMax ? 'MAX' : `★ ${cost}`}</span>
       `;
 
-      let holdTimer = null, didHold = false;
+      let holdTimer = null;
+      let didHold = false;
+
       const showTip = () => {
         didHold = true;
         document.getElementById('tt-title').textContent = `${node.icon} ${node.title}`;
@@ -1092,16 +1392,20 @@
         tooltip.classList.add('show');
       };
 
-      el.addEventListener('pointerdown', e => {
-        e.stopPropagation(); // don't trigger background pan when touching a node
+      el.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
         didHold = false;
         clearTimeout(holdTimer);
         holdTimer = setTimeout(showTip, 350);
       });
-      el.addEventListener('pointerup', e => {
+
+      el.addEventListener('pointerup', (e) => {
         e.stopPropagation();
         clearTimeout(holdTimer);
-        if (didHold) { tooltip.classList.remove('show'); return; }
+        if (didHold) {
+          tooltip.classList.remove('show');
+          return;
+        }
         if (!isMax && state.stars >= cost) {
           state.stars -= cost;
           state.tree[node.id] = lvl + 1;
@@ -1109,38 +1413,50 @@
           renderUI();
         }
       });
-      el.addEventListener('pointerleave', () => { clearTimeout(holdTimer); tooltip.classList.remove('show'); });
-      el.addEventListener('pointercancel', () => { clearTimeout(holdTimer); tooltip.classList.remove('show'); });
+
+      el.addEventListener('pointerleave', () => {
+        clearTimeout(holdTimer);
+        tooltip.classList.remove('show');
+      });
+
+      el.addEventListener('pointercancel', () => {
+        clearTimeout(holdTimer);
+        tooltip.classList.remove('show');
+      });
 
       layer.appendChild(el);
     }
   }
 
-  const fsTree = document.getElementById('fullscreen-tree');
-  fsTree.addEventListener('pointerdown', e => {
-    if (e.target.closest('.radial-node') || e.target.closest('#tree-hud-top')) return;
-    isPanningTree = true;
-    fsTree.classList.add('grabbing');
-    panStartX = e.clientX;
-    panStartY = e.clientY;
-    panOriginX = treePanX;
-    panOriginY = treePanY;
-  });
-  window.addEventListener('pointermove', e => {
-    if (!isPanningTree) return;
-    treePanX = Math.max(-520, Math.min(520, panOriginX + (e.clientX - panStartX)));
-    treePanY = Math.max(-520, Math.min(520, panOriginY + (e.clientY - panStartY)));
-    applyTreeTransform();
-  });
-  window.addEventListener('pointerup', () => {
-    if (isPanningTree) {
-      isPanningTree = false;
-      fsTree.classList.remove('grabbing');
-    }
+  const treeScreen = document.getElementById('fullscreen-tree');
+  treeScreen.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('#tree-hud-top')) return;
+    treePan.dragging = true;
+    treePan.moved = false;
+    treePan.startX = e.clientX - treePan.x;
+    treePan.startY = e.clientY - treePan.y;
+    treeScreen.classList.add('grabbing');
   });
 
-  // --- EVENTS ---
-  document.getElementById('btn-buy').onclick = () => {
+  window.addEventListener('pointermove', (e) => {
+    if (!treePan.dragging) return;
+    const nx = e.clientX - treePan.startX;
+    const ny = e.clientY - treePan.startY;
+    if (Math.hypot(nx - treePan.x, ny - treePan.y) > 4) treePan.moved = true;
+    // Begrenzt das Verschieben, damit das Zentrum und äußere Felder immer erreichbar bleiben
+    treePan.x = Math.max(-520, Math.min(520, nx));
+    treePan.y = Math.max(-520, Math.min(520, ny));
+    applyTreeTransform();
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!treePan.dragging) return;
+    treePan.dragging = false;
+    treeScreen.classList.remove('grabbing');
+  });
+
+  // --- BUTTON-EVENTS ---
+  document.getElementById('btn-buy').addEventListener('click', () => {
     if (state.phase !== 'READY') return;
     const cost = getBuyCost();
     const emptyIdx = state.grid.slice(0, state.unlockedSlots).findIndex(x => x === null);
@@ -1151,13 +1467,14 @@
       state.lastPopSlot = emptyIdx;
       renderUI();
     }
-  };
+  });
 
-  document.getElementById('btn-drop').onclick = () => {
+  document.getElementById('btn-drop').addEventListener('click', () => {
     if (state.phase !== 'READY') return;
     const areaRect = mainArea.getBoundingClientRect();
     const slotEls = document.querySelectorAll('#inv-grid .slot');
     dropQueue = [];
+
     for (let i = 0; i < state.unlockedSlots; i++) {
       const tier = state.grid[i];
       if (tier !== null && slotEls[i]) {
@@ -1170,32 +1487,45 @@
       }
     }
     if (dropQueue.length === 0) return;
+
     state.phase = 'DROPPING';
     state.selectedSlot = null;
     runEarned = 0;
     activeHeads = [];
     dropTimer = 0;
     renderUI();
-  };
+  });
 
-  document.getElementById('btn-rebirth-open').onclick = () => {
+  document.querySelectorAll('#ui-dim-tabs .dim-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      switchDimension(parseInt(btn.dataset.dim, 10));
+    });
+  });
+
+  document.getElementById('btn-rebirth-open').addEventListener('click', () => {
     renderUI();
     document.getElementById('modal-rebirth').classList.add('open');
-  };
-  document.getElementById('close-rebirth').onclick = () => {
+  });
+  document.getElementById('close-rebirth').addEventListener('click', () => {
     document.getElementById('modal-rebirth').classList.remove('open');
-  };
-  document.getElementById('btn-open-tree-from-rebirth').onclick = () => {
+  });
+
+  // Schließt das Rebirth-Menü und öffnet den Vollbild-Upgrade-Tree
+  document.getElementById('btn-open-tree-from-rebirth').addEventListener('click', () => {
     document.getElementById('modal-rebirth').classList.remove('open');
-    treePanX = 0;
-    treePanY = 0;
+    treePan.x = 0;
+    treePan.y = 0;
+    applyTreeTransform();
     renderTree();
     document.getElementById('fullscreen-tree').classList.add('open');
-  };
-  document.getElementById('close-tree').onclick = () => {
+  });
+
+  document.getElementById('close-tree').addEventListener('click', () => {
     document.getElementById('fullscreen-tree').classList.remove('open');
-  };
-  document.getElementById('btn-rebirth-do').onclick = () => {
+    document.getElementById('tree-tooltip').classList.remove('show');
+  });
+
+  document.getElementById('btn-rebirth-do').addEventListener('click', () => {
     const gain = getRebirthGain();
     if (gain <= 0) return;
     state.stars += gain;
@@ -1207,27 +1537,38 @@
     state.grid = new Array(15).fill(null);
     state.grid[0] = getStartTier();
     state.grid[1] = getStartTier();
+    state.currentDim = 0;
+    state.maxUnlockedDim = 0;
+    state.maxDepthPerDim = [0, 0, 0];
+    state.pendingDimBanner = null;
     state.phase = 'READY';
     cameraY = 0;
     activeHeads = [];
+    applyDimTheme();
     buildBlocks();
     document.getElementById('modal-rebirth').classList.remove('open');
     renderUI();
-  };
+  });
 
-  // --- SIMULATION ---
+  // --- PHYSIK & SIMULATION ---
   function spawnHead(item) {
-    const m = MOBS[item.tier - 1];
-    const headR = Math.max(16, Math.min(24, BLOCK_SIZE * 0.27));
+    const m = MOBS[item.tier - 1] || MOBS[0];
     activeHeads.push({
-      x: item.x, y: item.y,
-      vx: (Math.random() - 0.5) * 120, vy: 40,
-      r: headR, tier: item.tier, trailColor: m.trail,
+      x: item.x,
+      y: item.y,
+      vx: (Math.random() - 0.5) * 110,
+      vy: 40,
+      r: Math.max(15, BLOCK_SIZE * 0.28),
+      tier: item.tier,
+      trailColor: m.trail,
       dmg: m.dmg * getDmgMult(),
       hp: m.hp + getExtraDur(),
       bounceVel: m.bounce * getBounceMult(),
       restitution: m.rest,
-      sx: 1, sy: 1, rot: 0, trail: []
+      sx: 1,
+      sy: 1,
+      rot: 0,
+      trail: []
     });
   }
 
@@ -1238,8 +1579,27 @@
         vx: (Math.random() - 0.5) * 190,
         vy: -Math.random() * 160,
         size: 4 + Math.random() * 4,
-        life: 0.45, maxLife: 0.45, color
+        life: 0.45,
+        maxLife: 0.45,
+        color
       });
+    }
+  }
+
+  function checkDimensionCleared() {
+    if (blocks.length === 0 && !state.pendingDimBanner) {
+      const dim = getCurrentDimDef();
+      const bonus = dim.bonusStars || 1;
+      state.stars += bonus;
+      const nextDim = Math.min(DIMENSIONS.length - 1, state.currentDim + 1);
+      if (state.currentDim < DIMENSIONS.length - 1 && nextDim > state.maxUnlockedDim) {
+        state.maxUnlockedDim = nextDim;
+      }
+      state.pendingDimBanner = {
+        title: dim.conquerTitle,
+        text: dim.conquerText,
+        nextDim
+      };
     }
   }
 
@@ -1253,6 +1613,8 @@
 
       let maxHeadY = SURFACE_Y;
       const g = getGravity();
+      const totalRows = getTotalRowsForDim();
+
       for (let i = activeHeads.length - 1; i >= 0; i--) {
         const h = activeHeads[i];
         h.vy += g * dt;
@@ -1274,33 +1636,55 @@
               h.y + h.r > blk.y && h.y - h.r < blk.y + BLOCK_SIZE) {
             const isCrit = Math.random() < getCritChance();
             blk.hp -= isCrit ? h.dmg * 2 : h.dmg;
-            blk.hitShake = 1; blk.hitFlash = 1;
+            blk.hitShake = 1;
+            blk.hitFlash = 1;
             h.hp -= 1;
             h.y = blk.y - h.r;
             h.vy = -Math.max(h.bounceVel, Math.abs(h.vy) * h.restitution);
             h.vx = (Math.random() - 0.5) * 210;
-            h.sx = 1.28; h.sy = 0.72;
-            addParticles(blk.x + BLOCK_SIZE/2, blk.y + BLOCK_SIZE/2, blk.def.color, 4);
+            h.sx = 1.28;
+            h.sy = 0.72;
+            addParticles(blk.x + BLOCK_SIZE / 2, blk.y + BLOCK_SIZE / 2, blk.def.color, 4);
 
             if (blk.hp <= 0) {
               const earned = Math.floor(blk.reward * getCrystalMult());
               state.crystals += earned;
               state.lifetimeCrystals += earned;
               runEarned += earned;
+
+              // Top-Tiefe aktualisieren (sinkt nie bei Bounce oder Lift)
+              const clearedRow = blk.row + 1;
+              if (clearedRow > (state.maxDepthPerDim[state.currentDim] || 0)) {
+                state.maxDepthPerDim[state.currentDim] = Math.min(totalRows, clearedRow);
+                updateDimHUD();
+              }
+
               popups.push({
-                x: blk.x + BLOCK_SIZE/2, y: blk.y,
+                x: blk.x + BLOCK_SIZE / 2,
+                y: blk.y,
                 text: isCrit ? `CRIT +${fmt(earned)}` : `+${fmt(earned)}`,
                 color: isCrit ? '#f472b6' : '#fde047',
-                life: 0.75, maxLife: 0.75
+                life: 0.75,
+                maxLife: 0.75
               });
-              addParticles(blk.x + BLOCK_SIZE/2, blk.y + BLOCK_SIZE/2, blk.def.top || blk.def.color, 9);
+              addParticles(blk.x + BLOCK_SIZE / 2, blk.y + BLOCK_SIZE / 2, blk.def.top || blk.def.color, 9);
               blocks.splice(b, 1);
+              checkDimensionCleared();
             }
             break;
           }
         }
+
         if (h.y > maxHeadY) maxHeadY = h.y;
-        if (h.hp <= 0 || h.y > SURFACE_Y + 46 * BLOCK_SIZE) activeHeads.splice(i, 1);
+        const depthRow = Math.max(0, Math.floor((maxHeadY - SURFACE_Y) / BLOCK_SIZE));
+        if (depthRow > (state.maxDepthPerDim[state.currentDim] || 0)) {
+          state.maxDepthPerDim[state.currentDim] = Math.min(totalRows, depthRow);
+          updateDimHUD();
+        }
+
+        if (h.hp <= 0 || h.y > SURFACE_Y + (totalRows + 4) * BLOCK_SIZE) {
+          activeHeads.splice(i, 1);
+        }
       }
 
       const depthM = Math.max(0, Math.floor((maxHeadY - SURFACE_Y) / BLOCK_SIZE));
@@ -1314,7 +1698,13 @@
         returnStartCam = cameraY;
         returnProgress = 0;
         liftLines = [];
-        document.getElementById('run-banner-text').textContent = `+${fmt(runEarned)} ◆ verdient`;
+        if (state.pendingDimBanner) {
+          document.querySelector('#run-banner h2').textContent = state.pendingDimBanner.title;
+          document.getElementById('run-banner-text').textContent = state.pendingDimBanner.text;
+        } else {
+          document.querySelector('#run-banner h2').textContent = 'Run beendet!';
+          document.getElementById('run-banner-text').textContent = `+${fmt(runEarned)} ◆ verdient`;
+        }
         document.getElementById('run-banner').classList.add('show');
         renderUI();
       }
@@ -1326,13 +1716,23 @@
 
       if (Math.random() < 0.7) {
         liftLines.push({
-          x: Math.random() * canvas.width, y: canvas.height + 10,
-          len: 22 + Math.random() * 44, speed: 420 + Math.random() * 280, life: 0.6
+          x: Math.random() * canvas.width,
+          y: canvas.height + 10,
+          len: 22 + Math.random() * 44,
+          speed: 420 + Math.random() * 280,
+          life: 0.6
         });
       }
+
       if (returnProgress >= 1) {
         document.getElementById('run-banner').classList.remove('show');
-        cameraY = 0; liftLines = [];
+        if (state.pendingDimBanner) {
+          state.currentDim = state.pendingDimBanner.nextDim;
+          state.pendingDimBanner = null;
+          applyDimTheme();
+        }
+        cameraY = 0;
+        liftLines = [];
         buildBlocks();
         state.phase = 'READY';
         renderUI();
@@ -1343,25 +1743,34 @@
       if (blk.hitShake > 0) blk.hitShake = Math.max(0, blk.hitShake - dt * 6);
       if (blk.hitFlash > 0) blk.hitFlash = Math.max(0, blk.hitFlash - dt * 8);
     }
+
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+      p.vy += 420 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt;
       if (p.life <= 0) particles.splice(i, 1);
     }
+
     for (let i = popups.length - 1; i >= 0; i--) {
       const p = popups[i];
-      p.y -= 48 * dt; p.life -= dt;
+      p.y -= 48 * dt;
+      p.life -= dt;
       if (p.life <= 0) popups.splice(i, 1);
     }
+
     for (let i = liftLines.length - 1; i >= 0; i--) {
       const l = liftLines[i];
-      l.y -= l.speed * dt; l.life -= dt;
+      l.y -= l.speed * dt;
+      l.life -= dt;
       if (l.life <= 0) liftLines.splice(i, 1);
     }
   }
 
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     ctx.save();
     ctx.translate(0, -cameraY);
 
@@ -1369,23 +1778,26 @@
       if (blk.y + BLOCK_SIZE < cameraY - 20 || blk.y > cameraY + canvas.height + 20) continue;
       const sx = blk.hitShake > 0 ? (Math.random() - 0.5) * 4 * blk.hitShake : 0;
       const sy = blk.hitShake > 0 ? (Math.random() - 0.5) * 4 * blk.hitShake : 0;
-      const bx = blk.x + sx, by = blk.y + sy;
+      const bx = blk.x + sx;
+      const by = blk.y + sy;
 
       ctx.fillStyle = blk.def.color;
       ctx.fillRect(bx, by, BLOCK_SIZE, BLOCK_SIZE);
+
       if (blk.def.top) {
         ctx.fillStyle = blk.def.top;
-        ctx.fillRect(bx, by, BLOCK_SIZE, blk.def.name === 'Gras' ? Math.round(BLOCK_SIZE * 0.2) : 8);
+        ctx.fillRect(bx, by, BLOCK_SIZE, blk.def.name === 'Gras' ? 12 : 8);
       }
       if (blk.def.speck) {
         ctx.fillStyle = blk.def.speck;
-        ctx.fillRect(bx + BLOCK_SIZE * 0.18, by + BLOCK_SIZE * 0.2, BLOCK_SIZE * 0.14, BLOCK_SIZE * 0.14);
-        ctx.fillRect(bx + BLOCK_SIZE * 0.65, by + BLOCK_SIZE * 0.45, BLOCK_SIZE * 0.16, BLOCK_SIZE * 0.14);
+        ctx.fillRect(bx + BLOCK_SIZE * 0.16, by + BLOCK_SIZE * 0.2, BLOCK_SIZE * 0.14, BLOCK_SIZE * 0.14);
+        ctx.fillRect(bx + BLOCK_SIZE * 0.68, by + BLOCK_SIZE * 0.45, BLOCK_SIZE * 0.15, BLOCK_SIZE * 0.14);
       }
       if (blk.hitFlash > 0) {
         ctx.fillStyle = `rgba(255,255,255,${blk.hitFlash * 0.55})`;
         ctx.fillRect(bx, by, BLOCK_SIZE, BLOCK_SIZE);
       }
+
       ctx.strokeStyle = 'rgba(0,0,0,0.35)';
       ctx.lineWidth = 2;
       ctx.strokeRect(bx + 1, by + 1, BLOCK_SIZE - 2, BLOCK_SIZE - 2);
@@ -1402,12 +1814,14 @@
     for (const h of activeHeads) {
       for (let t = 0; t < h.trail.length; t++) {
         const pt = h.trail[t];
+        const alpha = (t + 1) / h.trail.length * 0.25;
         ctx.fillStyle = h.trailColor;
-        ctx.globalAlpha = ((t + 1) / h.trail.length) * 0.25;
+        ctx.globalAlpha = alpha;
         const sz = h.r * 1.4 * ((t + 1) / h.trail.length);
         ctx.fillRect(pt.x - sz / 2, pt.y - sz / 2, sz, sz);
       }
       ctx.globalAlpha = 1;
+
       ctx.save();
       ctx.translate(h.x, h.y);
       ctx.rotate(h.rot);
@@ -1423,11 +1837,11 @@
     for (const p of particles) {
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
       ctx.fillStyle = p.color;
-      ctx.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
     }
     ctx.globalAlpha = 1;
 
-    ctx.font = '900 16px sans-serif';
+    ctx.font = '900 15px sans-serif';
     ctx.textAlign = 'center';
     for (const p of popups) {
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -1438,10 +1852,11 @@
       ctx.fillText(p.text, p.x, p.y);
     }
     ctx.globalAlpha = 1;
+
     ctx.restore();
 
     if (liftLines.length > 0) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
       ctx.lineWidth = 3;
       ctx.lineCap = 'round';
       for (const l of liftLines) {
@@ -1464,10 +1879,24 @@
     requestAnimationFrame(loop);
   }
 
-  window.addEventListener('resize', resize);
-  resize();
-  renderUI();
-  requestAnimationFrame(loop);
+  function initGame() {
+    applyDimTheme();
+    resize();
+    renderUI();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => resize());
+      ro.observe(mainArea);
+      ro.observe(gameWrap);
+    }
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(loop);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initGame);
+  } else {
+    initGame();
+  }
 })();
 </script>
 </body>
