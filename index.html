@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -7,9 +8,7 @@
 <title>Game World</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -19,7 +18,7 @@ body {
 }
 
 header {
-  padding: 25px 15px;
+  padding: 23px 15px;
   text-align: center;
   background: linear-gradient(135deg,#14234c,#39206b);
   border-bottom: 1px solid #29365b;
@@ -39,12 +38,12 @@ header p {
 main {
   max-width: 1050px;
   margin: auto;
-  padding: 17px 15px;
+  padding: 16px 15px;
 }
 
 .intro {
   text-align: center;
-  margin-bottom: 16px;
+  margin-bottom: 15px;
 }
 
 .intro h1 {
@@ -69,9 +68,7 @@ main {
   outline: none;
 }
 
-.search:focus {
-  border-color: #8178ff;
-}
+.search:focus { border-color: #8178ff; }
 
 .categories {
   display: flex;
@@ -135,7 +132,7 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 75px;
+  font-size: 72px;
   text-shadow: 0 5px 15px #0008;
   transition: transform .2s;
 }
@@ -145,8 +142,7 @@ main {
 }
 
 .block-art {
-  background:
-    linear-gradient(135deg,#426d42,#182f38);
+  background: linear-gradient(135deg,#426d42,#182f38);
 }
 
 .space-art {
@@ -170,6 +166,14 @@ main {
 
 .diggers-art {
   background: linear-gradient(135deg,#473d2a,#477347);
+}
+
+.quiz-art {
+  background: linear-gradient(135deg,#263d83,#7853b8);
+}
+
+.slime-art {
+  background: linear-gradient(135deg,#174b43,#27a66e);
 }
 
 .play-label {
@@ -200,9 +204,7 @@ main {
   cursor: pointer;
 }
 
-.info-line:last-child {
-  border-bottom: none;
-}
+.info-line:last-child { border-bottom: none; }
 
 .info-label {
   color: #91a5d2;
@@ -217,9 +219,7 @@ main {
   overflow-wrap: anywhere;
 }
 
-.info-line:hover .info-value {
-  color: #9d9aff;
-}
+.info-line:hover .info-value { color: #9d9aff; }
 
 .empty {
   display: none;
@@ -278,7 +278,7 @@ footer {
   font-size: 13px;
 }
 
-/* iPad und kleinere Bildschirme */
+/* iPad */
 @media (min-width: 700px) {
   main {
     max-width: 1050px;
@@ -298,9 +298,7 @@ footer {
 
 /* Smartphone */
 @media (max-width: 520px) {
-  .logo {
-    font-size: 27px;
-  }
+  .logo { font-size: 27px; }
 
   .game-content {
     grid-template-columns: 40% 1fr;
@@ -309,24 +307,16 @@ footer {
 
   .game-art {
     min-height: 140px;
-    font-size: 55px;
+    font-size: 52px;
   }
 
-  .game-image {
-    min-height: 140px;
-  }
+  .game-image { min-height: 140px; }
 
-  .game-info {
-    padding: 8px;
-  }
+  .game-info { padding: 8px; }
 
-  .info-value {
-    font-size: 12px;
-  }
+  .info-value { font-size: 12px; }
 
-  .game-title {
-    font-size: 18px;
-  }
+  .game-title { font-size: 18px; }
 
   .play-label {
     font-size: 9px;
@@ -384,6 +374,14 @@ footer {
     Simulation
   </button>
 
+  <button onclick="setCategory('Idle / Mining',this)">
+    Idle / Mining
+  </button>
+
+  <button onclick="setCategory('Quiz',this)">
+    Quiz
+  </button>
+
   <button onclick="setCategory('Kartenspiele',this)">
     Kartenspiele
   </button>
@@ -394,24 +392,20 @@ footer {
 <!-- BLOCKWORLD -->
 <article class="game-card" data-category="Abenteuer">
   <h2 class="game-title">BlockWorld</h2>
-
   <div class="game-content">
     <a class="game-image" href="blockwelt.html">
       <div class="game-art block-art">🏰🌳⛏️</div>
       <span class="play-label">▶ SPIEL STARTEN</span>
     </a>
-
     <div class="game-info">
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">PUBLISHED</span>
-        <span class="info-value">21.12.2026</span>
+        <span class="info-value">22.12.2026</span>
       </div>
-
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">DEVELOPERS</span>
         <span class="info-value">Game World</span>
       </div>
-
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">GENRE</span>
         <span class="info-value">Abenteuer</span>
@@ -423,24 +417,20 @@ footer {
 <!-- STAR-PLANE -->
 <article class="game-card" data-category="Arcade">
   <h2 class="game-title">Star-Plane</h2>
-
   <div class="game-content">
     <a class="game-image" href="Star-Plane.html">
       <div class="game-art space-art">🚀🌌</div>
       <span class="play-label">▶ SPIEL STARTEN</span>
     </a>
-
     <div class="game-info">
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">PUBLISHED</span>
-        <span class="info-value">21.12.2026</span>
+        <span class="info-value">16.12.2026</span>
       </div>
-
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">DEVELOPERS</span>
         <span class="info-value">Game World</span>
       </div>
-
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">GENRE</span>
         <span class="info-value">Arcade</span>
@@ -452,24 +442,20 @@ footer {
 <!-- ROMMÉ -->
 <article class="game-card" data-category="Kartenspiele">
   <h2 class="game-title">Rommé</h2>
-
   <div class="game-content">
     <a class="game-image" href="Rome.html">
       <div class="game-art rommee-art">🃏♠️♥️</div>
       <span class="play-label">▶ SPIEL STARTEN</span>
     </a>
-
     <div class="game-info">
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">PUBLISHED</span>
-        <span class="info-value">21.12.2026</span>
+        <span class="info-value">18.12.2026</span>
       </div>
-
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">DEVELOPERS</span>
         <span class="info-value">Game World</span>
       </div>
-
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">GENRE</span>
         <span class="info-value">Kartenspiele</span>
@@ -481,24 +467,20 @@ footer {
 <!-- UNO -->
 <article class="game-card" data-category="Kartenspiele">
   <h2 class="game-title">UNO</h2>
-
   <div class="game-content">
     <a class="game-image" href="UNO.html">
       <div class="game-art uno-art">🟥🟨🟩</div>
       <span class="play-label">▶ SPIEL STARTEN</span>
     </a>
-
     <div class="game-info">
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">PUBLISHED</span>
-        <span class="info-value">21.12.2026</span>
+        <span class="info-value">18.12.2026</span>
       </div>
-
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">DEVELOPERS</span>
         <span class="info-value">Game World</span>
       </div>
-
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">GENRE</span>
         <span class="info-value">Kartenspiele</span>
@@ -510,24 +492,20 @@ footer {
 <!-- MEIN KRANKENHAUS -->
 <article class="game-card" data-category="Simulation">
   <h2 class="game-title">Mein Krankenhaus</h2>
-
   <div class="game-content">
     <a class="game-image" href="Mein-Krankenhaus.html">
       <div class="game-art hospital-art">🏥🚑</div>
       <span class="play-label">▶ SPIEL STARTEN</span>
     </a>
-
     <div class="game-info">
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">PUBLISHED</span>
-        <span class="info-value">21.12.2026</span>
+        <span class="info-value">16.12.2026</span>
       </div>
-
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">DEVELOPERS</span>
         <span class="info-value">Game World</span>
       </div>
-
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">GENRE</span>
         <span class="info-value">Simulation</span>
@@ -537,26 +515,72 @@ footer {
 </article>
 
 <!-- MINECRAFT DIGGERS -->
-<article class="game-card" data-category="Abenteuer">
+<article class="game-card" data-category="Idle / Mining">
   <h2 class="game-title">Minecraft Diggers</h2>
-
   <div class="game-content">
     <a class="game-image" href="Minecraft-Diggers.html">
       <div class="game-art diggers-art">⛏️💎🪨</div>
       <span class="play-label">▶ SPIEL STARTEN</span>
     </a>
-
     <div class="game-info">
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">PUBLISHED</span>
-        <span class="info-value">21.12.2026</span>
+        <span class="info-value">22.12.2026</span>
       </div>
-
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">DEVELOPERS</span>
         <span class="info-value">Game World</span>
       </div>
+      <div class="info-line" onclick="copyInfo(this)">
+        <span class="info-label">GENRE</span>
+        <span class="info-value">Idle / Mining</span>
+      </div>
+    </div>
+  </div>
+</article>
 
+<!-- MINECRAFT QUIZ -->
+<article class="game-card" data-category="Quiz">
+  <h2 class="game-title">Minecraft Quiz</h2>
+  <div class="game-content">
+    <a class="game-image" href="Minecraft-Quiz.html">
+      <div class="game-art quiz-art">🧠❓🟩</div>
+      <span class="play-label">▶ SPIEL STARTEN</span>
+    </a>
+    <div class="game-info">
+      <div class="info-line" onclick="copyInfo(this)">
+        <span class="info-label">PUBLISHED</span>
+        <span class="info-value">23.12.2026</span>
+      </div>
+      <div class="info-line" onclick="copyInfo(this)">
+        <span class="info-label">DEVELOPERS</span>
+        <span class="info-value">Game World</span>
+      </div>
+      <div class="info-line" onclick="copyInfo(this)">
+        <span class="info-label">GENRE</span>
+        <span class="info-value">Quiz</span>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- SLIME DUNGEON -->
+<article class="game-card" data-category="Abenteuer">
+  <h2 class="game-title">Slime Dungeon</h2>
+  <div class="game-content">
+    <a class="game-image" href="Slime-Dungeon.html">
+      <div class="game-art slime-art">🟢🗡️🏰</div>
+      <span class="play-label">▶ SPIEL STARTEN</span>
+    </a>
+    <div class="game-info">
+      <div class="info-line" onclick="copyInfo(this)">
+        <span class="info-label">PUBLISHED</span>
+        <span class="info-value">23.12.2026</span>
+      </div>
+      <div class="info-line" onclick="copyInfo(this)">
+        <span class="info-label">DEVELOPERS</span>
+        <span class="info-value">Game World</span>
+      </div>
       <div class="info-line" onclick="copyInfo(this)">
         <span class="info-label">GENRE</span>
         <span class="info-value">Abenteuer</span>
@@ -567,9 +591,7 @@ footer {
 
 </section>
 
-<p class="empty" id="empty">
-  Keine Spiele gefunden.
-</p>
+<p class="empty" id="empty">Keine Spiele gefunden.</p>
 
 <button class="info-button" onclick="openInfo()">
   ℹ️ Über Game World
@@ -577,26 +599,19 @@ footer {
 
 </main>
 
-<div class="modal" id="infoModal"
-  onclick="closeInfo(event)">
-
+<div class="modal" id="infoModal" onclick="closeInfo(event)">
   <div class="modal-content">
     <h2>Über Game World</h2>
-
     <p>
       Willkommen bei Game World! Hier findest du
       verschiedene Browsergames und kannst neue
       Spiele entdecken.
     </p>
-
     <p>
       Du möchtest dein eigenes Spiel einreichen?
       Dann kannst du unser Team über Discord kontaktieren.
     </p>
-
-    <button onclick="closeModal()">
-      Schließen
-    </button>
+    <button onclick="closeModal()">Schließen</button>
   </div>
 </div>
 
