@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minecraft-Quiz</title>
+<meta name="claude:search" content="Ein Minecraft-Quiz im Pixel-Look mit vier Schwierigkeitsgraden und über 100 Fragen. Du spielst solo mit Leben, XP und Level, im Stage-Modus mit 10 immer schwereren Stages oder im Duell gegen einen Freund. Ähnlich wie ein Trivia-Spiel oder Kahoot mit Minecraft-Thema.">
+<style>
+:root{--bg:#2b1d12;--dirt:#6b4a2b;--dirt2:#8a6238;--dirt3:#4a321b;--grass:#5da130;--grass2:#8fd25a;--grass3:#3c6e1c;--stone:#7f7f7f;--red:#b03a2e;--gold:#ffd54a;--blue:#3b82c4;--ink:#fff8e8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Verdana",sans-serif;min-height:100vh;
+background-image:linear-gradient(45deg,#ffffff0a 25%,transparent 25%,transparent 75%,#ffffff0a 75%),linear-gradient(45deg,#ffffff0a 25%,transparent 25%,transparent 75%,#ffffff0a 75%);background-size:48px 48px;background-position:0 0,24px 24px}
+main{max-width:580px;margin:0 auto;padding:16px 16px 190px}
+.hero{text-align:center;padding:18px 0 6px}
+.logo{font-family:"Courier New",monospace;font-weight:bold;font-size:2.1rem;letter-spacing:3px;text-shadow:4px 4px 0 #000;color:#fff}
+.sub{display:inline-block;margin-top:6px;padding:2px 18px;font-family:"Courier New",monospace;font-weight:bold;font-size:1.2rem;letter-spacing:8px;background:var(--grass);color:#fff;border:3px solid #000;box-shadow:inset 3px 3px 0 var(--grass2),inset -3px -3px 0 var(--grass3)}
+.panel{background:var(--dirt);border:4px solid #000;border-top:14px solid var(--grass);box-shadow:inset 4px 4px 0 var(--dirt2),inset -4px -4px 0 var(--dirt3),6px 6px 0 #00000066;padding:18px;margin-top:18px;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-family:"Courier New",monospace;font-size:.95rem;letter-spacing:2px;text-transform:uppercase;margin:18px 0 8px;color:var(--gold);text-shadow:2px 2px 0 #000}
+h2:first-child{margin-top:0}
+button{font:inherit;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold)}
+.btn{display:block;width:100%;padding:13px 14px;margin-top:12px;background:var(--stone);border:3px solid #000;box-shadow:inset 3px 3px 0 #b5b5b5,inset -3px -3px 0 #555;font-weight:bold;text-align:center}
+.btn:hover:not(:disabled){filter:brightness(1.1)}
+.btn:active:not(:disabled){transform:translateY(2px)}
+.go{background:var(--grass);box-shadow:inset 3px 3px 0 var(--grass2),inset -3px -3px 0 var(--grass3);font-size:1.05rem;letter-spacing:1px}
+.alt{background:var(--dirt3);box-shadow:inset 3px 3px 0 #6b4a2b,inset -3px -3px 0 #2b1d12}
+.diffs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modes{display:grid;gap:10px}
+.card{padding:12px 8px;text-align:center;background:var(--dirt3);border:3px solid #000;box-shadow:inset 3px 3px 0 #6b4a2b,inset -3px -3px 0 #2b1d12}
+.card .em{display:block;font-size:1.8rem}
+.card b{display:block;margin-top:2px}
+.card small{display:block;opacity:.8;font-size:.78rem;margin-top:2px}
+.card.sel{background:#fff3b0;color:#000;border-color:#000;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #c9a227,0 0 0 3px var(--gold)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input{font:inherit;padding:10px;border:3px solid #000;background:#2b1d12;color:var(--ink);width:100%}
+#n1{border-color:var(--blue)}#n2{border-color:var(--red)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:9px;background:var(--dirt3);border:3px solid #000;font-weight:bold}
+.seg button.sel{background:var(--gold);color:#000}
+.top{margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hearts{font-size:1.3rem;letter-spacing:2px}
+.streak{color:var(--gold);font-weight:bold}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border:3px solid #000;background:var(--dirt3);opacity:.6;transition:.2s}
+.chip b{font-family:"Courier New",monospace;font-size:1.4rem}
+.chip.p0{border-color:var(--blue)}.chip.p1{border-color:var(--red)}
+.chip.on{opacity:1;transform:scale(1.03);background:#000}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:.9rem}
+.badge{padding:2px 10px;border:2px solid #000;background:var(--gold);color:#000;font-weight:bold;font-size:.8rem}
+.bar,.timer,.xpbar{height:14px;background:#000;border:3px solid #000;margin-top:8px;position:relative}
+.bar i,.xpbar i{display:block;height:100%;background:var(--grass2);width:0;transition:width .3s}
+.xpbar{height:12px;margin-top:6px}.xpbar i{background:#7fe03a}
+.timer i{display:block;height:100%;width:100%;background:var(--gold)}
+.timer span{position:absolute;right:4px;top:-3px;font-size:.7rem;font-weight:bold}
+.turn{margin-top:12px;padding:6px;text-align:center;font-weight:bold;border:3px solid #000}
+.turn.p0{background:var(--blue)}.turn.p1{background:var(--red)}
+.q{font-size:1.2rem;line-height:1.45;margin:16px 0 6px}
+.ans{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-top:10px;padding:10px 12px;background:var(--stone);border:3px solid #000;box-shadow:inset 3px 3px 0 #b5b5b5,inset -3px -3px 0 #555;transition:transform .1s}
+.ans .k{flex:none;width:28px;height:28px;display:grid;place-items:center;background:#000;font-family:"Courier New",monospace;font-weight:bold}
+.ans:hover:not(:disabled){filter:brightness(1.12);transform:translateX(3px)}
+.ans.ok{background:var(--grass);box-shadow:inset 3px 3px 0 var(--grass2),inset -3px -3px 0 var(--grass3);animation:pop .3s}
+.ans.bad{background:var(--red);box-shadow:inset 3px 3px 0 #de7a70,inset -3px -3px 0 #7a241b;animation:shake .35s}
+.ans.weg{opacity:.25}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:1.5em;margin-top:12px;font-weight:bold}.fb.good{color:var(--grass2)}.fb.nope{color:#ff8a7d}
+.acts{display:flex;gap:10px;align-items:stretch}
+.acts .btn{margin-top:10px}
+#joker{width:auto;flex:none}
+.trophy{font-size:3.4rem;text-align:center}
+.big{font-family:"Courier New",monospace;font-size:2.4rem;text-align:center;font-weight:bold;text-shadow:3px 3px 0 #000}
+.msg{text-align:center;margin:4px 0 8px}
+.duelres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.duelres .chip{flex-direction:column;opacity:1;text-align:center}
+.duelres .chip.win{background:#000;box-shadow:0 0 0 3px var(--gold)}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:4px solid #000;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));text-align:center}
+.foot .xprow,.foot .xpbar{max-width:580px;margin-left:auto;margin-right:auto}
+.xprow{margin-top:8px;font-size:.9rem}.xprow b{color:var(--gold)}
+#steve svg{width:48px;height:48px;display:block;margin:0 auto;border:3px solid #000;image-rendering:pixelated}
+.mode{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;background:var(--dirt3);border:3px solid #000;box-shadow:inset 3px 3px 0 #6b4a2b,inset -3px -3px 0 #2b1d12}
+.mode .em{font-size:1.9rem;flex:none}.mode b{display:block}.mode small{display:block;opacity:.8;font-size:.8rem;margin-top:2px}
+.mode.sel{background:#fff3b0;color:#000;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #c9a227,0 0 0 3px var(--gold)}
+.step{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;background:var(--gold);color:#000;text-shadow:none;border:2px solid #000}
+.lab{margin:12px 0 6px;font-size:.85rem;opacity:.85}
+.rules{background:#00000040;border:3px solid #000;padding:10px 12px;font-size:.92rem;line-height:1.5}.rules p{margin:4px 0}
+.summary{margin-top:16px;padding:8px;text-align:center;background:#00000040;border:3px dashed #000;font-size:.9rem}
+.dots{display:flex;gap:8px;margin-top:8px}.dot{flex:1;height:24px;border:3px solid #000;background:#00000055;display:grid;place-items:center;font-size:.8rem;font-weight:bold}
+.dot.ok{background:var(--grass)}.dot.bad{background:var(--red)}.dot.now{border-color:var(--gold)}
+.btn:disabled{opacity:.35;cursor:default}.btn.small{display:inline-block;width:auto;margin:0;padding:8px 12px}
+#map{padding:12px}.mapwrap{border:4px solid #000;overflow:hidden;margin-top:10px}#mapsvg{display:block;width:100%;height:auto}
+.node{cursor:pointer;outline:none}.node .disc{stroke:#000;stroke-width:4}
+.node.done .disc{fill:#5da130}.node.now .disc{fill:#ffd54a}.node.lock .disc{fill:#6b6b6b}.node.lock{cursor:not-allowed}
+.node .num{font:bold 19px "Courier New",monospace;text-anchor:middle;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:3px}
+.node.now .num{fill:#000;stroke:none}
+.node .stars{font:10px sans-serif;text-anchor:middle;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:2px}
+.node .badge2{font-size:15px;text-anchor:middle}
+.node .pulse{fill:none;stroke:#ffd54a;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:pulse 1.4s infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(1.7);opacity:0}}
+.node:hover .disc,.node:focus-visible .disc{stroke:#fff}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><div class="logo">⛏ MINECRAFT</div><div class="sub">QUIZ</div></header>
+
+<section id="menu" class="panel">
+  <h2><span class="step">1</span>Modus wählen</h2>
+  <div class="modes" id="modes">
+    <button class="mode sel" data-m="solo"><span class="em">⚔️</span><span><b>Solo</b><small>Eine Runde mit 10 Fragen, 3 Leben und XP</small></span></button>
+    <button class="mode" data-m="stages"><span class="em">🗺️</span><span><b>Stages</b><small>Endlose Karte mit 1000 Stages, jede wird schwerer. 4 von 5 richtig zum Weiterkommen</small></span></button>
+    <button class="mode" data-m="duel"><span class="em">🤝</span><span><b>Duell</b><small>Du gegen einen Freund, abwechselnd Frage für Frage</small></span></button>
+  </div>
+  <h2><span class="step">2</span>Einstellungen</h2>
+  <div id="s-duel" class="hidden">
+    <p class="lab">Namen</p>
+    <div class="names"><input id="n1" maxlength="12" placeholder="Spieler 1" aria-label="Name Spieler 1"><input id="n2" maxlength="12" placeholder="Spieler 2" aria-label="Name Spieler 2"></div>
+    <p class="lab">Fragen pro Spieler</p>
+    <div class="seg" id="seg"><button class="sel" data-n="5">5</button><button data-n="8">8</button><button data-n="10">10</button></div>
+  </div>
+  <div id="s-diff"><p class="lab">Schwierigkeit</p><div class="diffs" id="diffs"></div></div>
+  <div id="s-stages" class="rules hidden">
+    <p>🎯 <b>1000 Stages</b> mit je 5 Fragen</p>
+    <p>✅ Mit <b>4 von 5</b> richtigen kommst du weiter</p>
+    <p>📈 Fragen werden immer schwerer, ab Stage 11 mit Rechenaufgaben und weniger Zeit</p>
+    <p>⏱ 20 Sekunden pro Frage (ab Stage 11 immer weniger, mindestens 8). 50:50 gibt es bis Stage 30</p>
+    <p id="clr"></p>
+  </div>
+  <div class="summary" id="summary"></div>
+  <button class="btn go" id="go">Spiel starten</button>
+</section>
+
+<section id="map" class="panel hidden">
+  <div class="row"><button class="btn alt small" id="mapback">← Menü</button><b>Stage-Karte</b><span id="mapinfo"></span></div>
+  <div class="row" style="margin-top:10px"><button class="btn alt small" id="mapprev" aria-label="Vorheriger Abschnitt">◀</button><b id="maptitle"></b><button class="btn alt small" id="mapnext" aria-label="Nächster Abschnitt">▶</button></div>
+  <div class="fb" id="mapmsg" role="status"></div>
+  <div class="mapwrap"><svg id="mapsvg" viewBox="0 0 360 1000" role="group" aria-label="Stage-Karte"></svg></div>
+</section>
+
+<section id="game" class="panel hidden">
+  <div class="top" id="top"></div>
+  <div class="meta"><span id="count"></span><span class="badge" id="badge"></span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="timer"><i id="tbar"></i><span id="tnum"></span></div>
+  <div class="turn hidden" id="turn"></div>
+  <p class="q" id="q"></p>
+  <div id="answers"></div>
+  <div class="fb" id="fb"></div>
+  <div class="acts"><button class="btn alt" id="joker">50:50</button><button class="btn go hidden" id="next">Weiter</button></div>
+</section>
+
+<section id="end" class="panel hidden">
+  <div class="trophy" id="trophy"></div>
+  <div class="big" id="score"></div>
+  <p class="msg" id="msg"></p>
+  <div id="endinfo"></div>
+  <button class="btn go" id="again">Nochmal spielen</button>
+  <button class="btn alt" id="tomenu">Zum Menü</button>
+</section>
+</main>
+
+<div class="foot" id="foot"><div id="steve"></div><div class="row xprow"><b id="lvl"></b><span id="xptxt"></span></div><div class="xpbar"><i id="xpbar"></i></div></div>
+
+<script>
+const ALT=[
+{f:"Welches Mob explodiert, wenn es dir zu nahe kommt?",a:["Creeper","Zombie","Skelett","Enderman"],r:0},
+{f:"Welches Material braucht man mindestens, um Diamanten abzubauen?",a:["Holzspitzhacke","Steinspitzhacke","Eisenspitzhacke","Goldspitzhacke"],r:2},
+{f:"Wie heißt die Dimension mit Lava, Netherrack und Piglins?",a:["Das Ende","Der Nether","Die Oberwelt","Die Tiefe"],r:1},
+{f:"Welchen Boss besiegt man im Ende?",a:["Wither","Warden","Enderdrache","Wächter"],r:2},
+{f:"Was benötigst du, um ein Portal zum Nether zu bauen?",a:["Obsidian","Bruchstein","Eisenblöcke","Glowstone"],r:0},
+{f:"Welches Tier kann man mit Weizen füttern, um es zu züchten?",a:["Schwein","Kuh","Huhn","Pferd"],r:1},
+{f:"Wie viele Herzen hat der Spieler am Anfang?",a:["5","10","20","3"],r:1},
+{f:"Was lässt ein Ghast als Beute fallen?",a:["Feuerkugel","Ghastträne","Knochen","Schwarzpulver"],r:1},
+{f:"Welcher Block erscheint, wenn Wasser auf Lavaquelle trifft?",a:["Stein","Bruchstein","Obsidian","Sand"],r:2},
+{f:"Wie heißt der Entwickler, der Minecraft ursprünglich erschaffen hat?",a:["Jeb","Notch","Dinnerbone","Steve"],r:1},
+{f:"Welches Mob verteidigt Dörfer?",a:["Eisengolem","Schneegolem","Wither","Shulker"],r:0},
+{f:"Welche Pflanze wächst im Nether und wird für Tränke gebraucht?",a:["Weizen","Netherwarze","Kaktus","Kürbis"],r:1}
+];
+const NEU=[
+{f:"Welche Farbe hat ein Creeper?",a:["Grün","Blau","Rot","Schwarz"],r:0,d:0},
+{f:"Was bekommst du, wenn du einen Baum abbaust?",a:["Holzstämme","Steine","Kohle","Wolle"],r:0,d:0},
+{f:"Womit überspringst du die Nacht?",a:["Bett","Fackel","Truhe","Ofen"],r:0,d:0},
+{f:"Welches Tier gibt dir Wolle?",a:["Schaf","Kuh","Schwein","Huhn"],r:0,d:0},
+{f:"Welches Werkzeug baut Stein am schnellsten ab?",a:["Spitzhacke","Schwert","Schaufel","Axt"],r:0,d:0},
+{f:"Woran craftest du Werkzeuge?",a:["Werkbank","Truhe","Bett","Fass"],r:0,d:0},
+{f:"Was legen Hühner?",a:["Eier","Federn","Knochen","Milch"],r:0,d:0},
+{f:"Welches Mob schießt Pfeile und brennt in der Sonne?",a:["Skelett","Creeper","Spinne","Hexe"],r:0,d:0},
+{f:"Welches Mob teleportiert sich und mag keinen Blickkontakt?",a:["Enderman","Zombie","Schleim","Phantom"],r:0,d:0},
+{f:"Woraus craftest du eine Fackel?",a:["Stock und Kohle","Stock und Stein","Holz und Eisen","Kohle und Lava"],r:0,d:1},
+{f:"Was passiert, wenn du im Nether in einem Bett schläfst?",a:["Das Bett explodiert","Du wirst geheilt","Es wird Tag","Nichts"],r:0,d:1},
+{f:"Welcher Trank lässt dich unter Wasser atmen?",a:["Trank der Wasseratmung","Trank der Heilung","Trank der Stärke","Trank der Schnelligkeit"],r:0,d:1},
+{f:"Welche ist die höchste Rüstungsstufe ohne Netherit?",a:["Eisen","Diamant","Gold","Leder"],r:1,d:1},
+{f:"Wie zähmst du ein Pferd?",a:["Mit der leeren Hand","Mit Weizen","Mit einem Sattel","Mit Äpfeln"],r:0,d:1},
+{f:"Welches Mob im Nether ist neutral, wenn du Gold trägst?",a:["Piglin","Hoglin","Blaze","Ghast"],r:0,d:1},
+{f:"Was lässt ein Blaze fallen?",a:["Lohenrute","Ghastträne","Schleimball","Enderperle"],r:0,d:1},
+{f:"Was braucht man für einen Kuchen nicht?",a:["Kakaobohnen","Milch","Zucker","Ei"],r:0,d:1},
+{f:"Wie viele Obsidian-Blöcke braucht ein Netherportal mindestens (ohne Ecken)?",a:["8","10","12","14"],r:1,d:2},
+{f:"In welcher Höhe findest du Diamanten am häufigsten?",a:["Y = -59","Y = 0","Y = 64","Y = 120"],r:0,d:2},
+{f:"Wie viele Wither-Skelettschädel braucht man für den Wither?",a:["1","2","3","4"],r:2,d:2},
+{f:"Was aktiviert das Endportal?",a:["Auge des Enders","Enderperle","Feuerball","Netherstern"],r:0,d:2},
+{f:"In welchem Biom leben Axolotl?",a:["Üppige Höhlen","Tiefdunkel","Dschungel","Sumpf"],r:0,d:2},
+{f:"Wie viele Herzen hat der Enderdrache?",a:["50","100","200","20"],r:1,d:2},
+{f:"Welches Mob spürt dich in der Alten Stadt über Vibrationen auf?",a:["Warden","Wither","Phantom","Ravager"],r:0,d:2},
+{f:"Wie viele Eisenblöcke braucht die kleinste Leuchtfeuer-Pyramide?",a:["9","16","25","4"],r:0,d:2},
+{f:"Welches Tier wird bei einem Blitzschlag zum Zombie-Piglin?",a:["Schwein","Kuh","Schaf","Huhn"],r:0,d:2},
+{f:"Was verhindert Endermen-Angriffe, wenn du es auf dem Kopf trägst?",a:["Kürbis","Helm","Karotte","Wolle"],r:0,d:2},
+{f:"In welchem Jahr erschien Minecraft 1.0 (Vollversion)?",a:["2009","2010","2011","2012"],r:2,d:3},
+{f:"Wie lange dauert ein Minecraft-Tag in Echtzeit?",a:["10 Minuten","20 Minuten","30 Minuten","24 Minuten"],r:1,d:3},
+{f:"Wie viele Blöcke ist die Oberwelt seit 1.18 hoch?",a:["256","320","384","512"],r:2,d:3},
+{f:"Welche Axolotl-Farbe ist die seltenste?",a:["Blau","Pink","Gold","Cyan"],r:0,d:3},
+{f:"Welches Level ist das Maximum am Verzauberungstisch?",a:["20","30","40","50"],r:1,d:3},
+{f:"Was braucht man für einen Trank der Schwäche?",a:["Gegorenes Spinnenauge","Zucker","Glowstone","Rotstein"],r:0,d:3},
+{f:"Wie hieß Minecraft in der allerersten Version?",a:["Cave Game","Block Land","Craft Mine","Infiniminer"],r:0,d:3},
+{f:"Wie weit ist die Standard-Weltgrenze vom Zentrum?",a:["10 Millionen","30 Millionen","60 Millionen","1 Million"],r:1,d:3},
+{f:"Welche ist die höchste Stufe der Verzauberung Glück?",a:["Glück III","Glück V","Glück IV","Glück II"],r:0,d:3},
+{f:"Aus wie vielen Eisenbarren besteht ein Eimer?",a:["2","3","4","5"],r:1,d:3},
+{f:"Wie viele Hungerpunkte stellt ein gebratenes Steak wieder her?",a:["4","6","8","10"],r:2,d:2},
+{f:"Welche Verzauberung repariert Gegenstände mit gesammelter Erfahrung?",a:["Reparatur","Haltbarkeit","Plünderung","Segen des Meeres"],r:0,d:2},
+{f:"Welches Mob lässt ein Totem der Unsterblichkeit fallen?",a:["Magier (Evoker)","Hexe","Plünderer","Verwüster"],r:0,d:2},
+{f:"Wo findest du das Herz des Meeres?",a:["Vergrabener Schatz","Dschungeltempel","Festung","Wüstentempel"],r:0,d:2},
+{f:"Wie viele Rahmenblöcke hat ein Endportal?",a:["8","10","12","16"],r:2,d:2},
+{f:"Welcher Dorfbewohner handelt mit verzauberten Büchern?",a:["Bibliothekar","Kleriker","Schmied","Kartograf"],r:0,d:2},
+{f:"Woraus craftest du einen Kompass?",a:["Eisenbarren und Rotstein","Goldbarren und Rotstein","Diamant und Rotstein","Eisenbarren und Lapis"],r:0,d:2},
+{f:"Wie viele Slots hat eine große Truhe?",a:["27","36","54","64"],r:2,d:2},
+{f:"Wie viele Wasserquellen brauchst du für eine unendliche Quelle?",a:["1","2","3","4"],r:1,d:2},
+{f:"Welches Mob wird von Katzen vertrieben?",a:["Creeper","Skelett","Zombie","Enderman"],r:0,d:2},
+{f:"Was lässt der Wither beim Tod fallen?",a:["Netherstern","Totem","Elytra","Diamant"],r:0,d:2},
+{f:"Wo findest du Elytren?",a:["Endschiff","Nether-Festung","Dschungeltempel","Dorf"],r:0,d:2},
+{f:"Auf welcher Y-Höhe liegt der Meeresspiegel?",a:["63","64","62","60"],r:0,d:2},
+{f:"Welche Zutat verlängert die Dauer eines Tranks?",a:["Rotstein","Glowstone","Schießpulver","Zucker"],r:0,d:2},
+{f:"Welche Zutat erhöht die Stufe eines Tranks?",a:["Glowstone","Rotstein","Schießpulver","Zucker"],r:0,d:2},
+{f:"Was entsteht, wenn du Schießpulver in einen Trank mischst?",a:["Wurftrank","Verweiltrank","Pfeil","Feuerwerk"],r:0,d:2},
+{f:"Woraus craftest du einen Netherit-Barren?",a:["4 Schrott + 4 Gold","4 Schrott + 4 Eisen","2 Schrott + 2 Gold","9 Schrott"],r:0,d:2},
+{f:"Bei welchem Lichtlevel spawnen seit 1.18 Monster in der Oberwelt?",a:["Nur bei 0","Bei 7 oder weniger","Bei 4 oder weniger","Bei 10 oder weniger"],r:0,d:2},
+{f:"Auf welcher Höhe sind Antike Trümmer am häufigsten?",a:["Y = 15","Y = 64","Y = 100","Y = 30"],r:0,d:2},
+{f:"Welches Mob bewacht Ozeanmonumente?",a:["Wächter","Warden","Wither","Ertrunkener"],r:0,d:2},
+{f:"Welches Tier züchtest du mit Seegras?",a:["Schildkröte","Panda","Fuchs","Axolotl"],r:0,d:2},
+{f:"Womit züchtest du Pandas?",a:["Bambus","Zuckerrohr","Süßbeeren","Kürbis"],r:0,d:2},
+{f:"Ab welcher Fallhöhe nimmst du Schaden?",a:["Mehr als 3 Blöcke","Mehr als 5 Blöcke","Mehr als 2 Blöcke","Mehr als 10 Blöcke"],r:0,d:3},
+{f:"Wie viele Ticks hat eine Sekunde im Spiel?",a:["10","20","30","60"],r:1,d:3},
+{f:"Wie heißt Jeb mit richtigem Namen?",a:["Jens Bergensten","Markus Persson","Daniel Rosenfeld","Torfi Frans"],r:0,d:3},
+{f:"In welchem Jahr kaufte Microsoft Mojang?",a:["2012","2013","2014","2015"],r:2,d:3},
+{f:"Wie hoch ist die maximale Redstone-Signalstärke?",a:["10","12","15","16"],r:2,d:3},
+{f:"Welche Härte hat Obsidian?",a:["10","25","50","100"],r:2,d:3},
+{f:"Wie viele Erfahrungspunkte braucht man insgesamt bis Level 30?",a:["550","1395","1000","2000"],r:1,d:3},
+{f:"Welches Mob hat 500 Lebenspunkte?",a:["Warden","Wither","Enderdrache","Eisengolem"],r:0,d:3},
+{f:"In welchem Jahr erschien Minecraft Classic erstmals öffentlich?",a:["2008","2009","2010","2011"],r:1,d:3},
+{f:"Wie viele Herzen hat ein Eisengolem?",a:["25","50","100","10"],r:1,d:3},
+{f:"Auf welcher Y-Höhe liegt der Boden der Oberwelt (Grundgestein)?",a:["Y = -64","Y = 0","Y = -32","Y = -128"],r:0,d:3},
+{f:"Wie viele Oberwelt-Blöcke entsprechen 1 Block im Nether?",a:["4","8","10","16"],r:1,d:3},
+{f:"Wie viele Wollfarben gibt es?",a:["12","14","16","18"],r:2,d:3},
+{f:"Welcher Dorfbewohner nutzt den Brauständer als Arbeitsblock?",a:["Kleriker","Bibliothekar","Fischer","Bauer"],r:0,d:3},
+{f:"Welcher Block ist der Arbeitsblock des Bibliothekars?",a:["Lesepult","Fass","Schmiedetisch","Kartentisch"],r:0,d:3},
+{f:"Wie lang ist ein Redstone-Tick in Spielticks?",a:["1","2","4","5"],r:1,d:3},
+{f:"Was macht aus einem Nachtsichttrank einen Unsichtbarkeitstrank?",a:["Gegorenes Spinnenauge","Zucker","Glowstone","Schießpulver"],r:0,d:3},
+{f:"Welche Zutat braucht ein Trank der Heilung?",a:["Glitzernde Melone","Goldener Apfel","Zucker","Goldkarotte"],r:0,d:3},
+{f:"Wie viele Bücherregale braucht ein Verzauberungstisch für Level 30?",a:["10","15","20","30"],r:1,d:3},
+{f:"Wie viele Stufen hat die Verzauberung Schärfe?",a:["3","4","5","6"],r:2,d:3},
+{f:"Wie viele Stufen hat die Verzauberung Schutz?",a:["3","4","5","2"],r:1,d:3},
+{f:"Wie viele Mondphasen gibt es?",a:["4","6","8","12"],r:2,d:3},
+{f:"Wie heißt das Update 1.17?",a:["Caves & Cliffs","The Wild Update","Nether Update","Update Aquatic"],r:0,d:3},
+{f:"Wie heißt das Update 1.13?",a:["Update Aquatic","Village & Pillage","Caves & Cliffs","Trails & Tales"],r:0,d:3},
+{f:"Wie heißt das Update 1.19?",a:["The Wild Update","Trails & Tales","Caves & Cliffs","Nether Update"],r:0,d:3},
+{f:"Welchen Effekt bekommst du, wenn du einen Plünderer-Hauptmann tötest?",a:["Unheilvolles Omen","Heldentat des Dorfes","Glück","Dunkelheit"],r:0,d:3}
+];
+const FRAGEN=ALT.map((q,k)=>({...q,d:[0,1,0,0,1,0,0,1,1,1,0,1][k]})).concat(NEU);
+const MULT=[1,1.5,2,3];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function mischen(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+const NAMEN=["Leicht","Normal","Schwer","Ultrahard","Gemischt"];
+const XPT=["XP x1","XP x1,5","XP x2","XP x3"];
+const INFO=["","","Schwere Fragen","Brutal schwer","Schwer + Ultrahard"];
+const ZEIT=20;
+let mode="solo",diff=1,pro=5,names=["Spieler 1","Spieler 2"],sc=[0,0];
+const STAGES=1000,NEED=4;
+const PLAN=[[0,0,0,0,0],[0,0,0,0,1],[0,0,1,1,1],[1,1,1,1,1],[1,1,1,2,2],[1,2,2,2,2],[2,2,2,2,2],[2,2,2,3,3],[2,3,3,3,3],[3,3,3,3,3]];
+let stage=1,stRes=[],used=new Set(),endAct=null,cleared=0,toMap=false,tZeit=20;
+let fragen,i,punkte,leben,serie,rundeXp,joker,gesperrt,tInt,t0,xp=0,gesehen=new Set();
+try{cleared=+localStorage.getItem("mcq_cleared")||0}catch(e){}
+try{gesehen=new Set(JSON.parse(localStorage.getItem("mcq_seen")||"[]"))}catch(e){}
+try{xp=+localStorage.getItem("mcq_xp")||0}catch(e){}
+
+function lvlInfo(g){let l=1,need=50,rest=g;while(rest>=need){rest-=need;l++;need=50*l}return{l,rest,need}}
+function xpAnzeige(){const o=lvlInfo(xp);$("lvl").textContent="Level "+o.l;$("xptxt").textContent=o.rest+" / "+o.need+" XP";$("xpbar").style.width=(o.rest/o.need*100)+"%"}
+function renderSteve(){const g=["HHHHHHHH","HHHHHHHH","HSSSSSSH","SWESSEWS","SSSNNSSS","SSNMMNSS","SSMMMMSS","SSSSSSSS"],c={H:"#3b2616",S:"#c58c6b",W:"#fff",E:"#4b3fa8",N:"#8a5a3c",M:"#6b3f2a"};let r="";g.forEach((row,y)=>[...row].forEach((k,x)=>{r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+c[k]+'"/>'}));$("steve").innerHTML='<svg viewBox="0 0 8 8" shape-rendering="crispEdges" role="img" aria-label="Steve">'+r+'</svg>'}
+
+function pool(){return diff===4?FRAGEN.filter(q=>q.d>=2):FRAGEN.filter(q=>q.d===diff)}
+function ziehen(n){
+  const alle=pool(),frisch=alle.filter(q=>!gesehen.has(q.f));let res;
+  if(frisch.length<n){res=mischen(frisch).concat(mischen(alle.filter(q=>gesehen.has(q.f)))).slice(0,n);alle.forEach(q=>gesehen.delete(q.f))}
+  else res=mischen(frisch).slice(0,n);
+  res.forEach(q=>gesehen.add(q.f));
+  try{localStorage.setItem("mcq_seen",JSON.stringify([...gesehen]))}catch(e){}
+  return res;
+}
+function show(id){["menu","map","game","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("foot").classList.toggle("hidden",mode==="duel"&&id!=="menu");window.scrollTo(0,0)}
+
+function renderDiffs(){
+  const opts=mode==="solo"?[0,1,2,3]:[2,3,4];
+  if(!opts.includes(diff))diff=mode==="solo"?1:4;
+  $("diffs").innerHTML=opts.map(k=>`<button class="card${k===diff?" sel":""}" data-d="${k}"><b>${NAMEN[k]}</b><small>${mode==="solo"?XPT[k]:INFO[k]}</small></button>`).join("");summ();
+}
+function stars(n){if(n>PLAN.length)return "★★★★"+"🔥".repeat(Math.min(5,1+Math.floor((n-11)/100)));const p=PLAN[n-1],s=Math.round(p.reduce((x,y)=>x+y,0)/5)+1;return "★".repeat(s)+"☆".repeat(4-s)}
+function summ(){
+  $("summary").textContent=mode==="solo"?"Solo · "+NAMEN[diff]+" · 10 Fragen · "+XPT[diff]:mode==="stages"?"Stages · 1000 Stages à 5 Fragen · 4 richtige zum Bestehen":"Duell · "+NAMEN[diff]+" · "+pro+" Fragen pro Spieler";
+}
+function updateMenu(){
+  document.querySelectorAll(".modes .mode").forEach(x=>x.classList.toggle("sel",x.dataset.m===mode));
+  $("s-duel").classList.toggle("hidden",mode!=="duel");$("s-diff").classList.toggle("hidden",mode==="stages");$("s-stages").classList.toggle("hidden",mode!=="stages");
+  $("clr").textContent="🏅 Bisher geschafft: "+cleared+" von "+STAGES+" Stages";
+  $("go").textContent=mode==="stages"?"Zur Karte":"Spiel starten";renderDiffs();
+}
+$("modes").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mode=b.dataset.m;updateMenu();if(mode==="stages")showMap()};
+$("diffs").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;diff=+b.dataset.d;renderDiffs()};
+$("seg").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;pro=+b.dataset.n;[...$("seg").children].forEach(x=>x.classList.toggle("sel",x===b));summ()};
+
+function topbar(){
+  if(mode==="stages"){
+    const dots=[0,1,2,3,4].map(k=>`<div class="dot${stRes[k]===1?" ok":stRes[k]===0?" bad":k===i?" now":""}">${stRes[k]===1?"✓":stRes[k]===0?"✗":""}</div>`).join("");
+    $("top").innerHTML=`<div class="row"><b>Stage ${stage} von ${STAGES} · ${stars(stage)}</b><span class="streak">Ziel: ${NEED} von 5</span></div><div class="dots">${dots}</div>`;return;
+  }
+  if(mode==="solo"){$("top").innerHTML=`<div class="row"><span class="hearts" aria-label="${leben} Leben">${"❤".repeat(leben)}${"🖤".repeat(3-leben)}</span><span class="streak">${serie>1?"🔥 Serie x"+serie:""}</span></div>`}
+  else{$("top").innerHTML=`<div class="chips">${[0,1].map(p=>`<div class="chip p${p}${i%2===p?" on":""}"><span>${esc(names[p])}</span><b>${sc[p]}</b></div>`).join("")}</div>`}
+}
+function start(){
+  names=[$("n1").value.trim()||"Spieler 1",$("n2").value.trim()||"Spieler 2"];
+  sc=[0,0];punkte=0;leben=3;serie=0;rundeXp=0;joker=1;i=0;
+  if(mode==="stages"){stage=1;used=new Set();rundeXp=0;startStage();return}
+  fragen=ziehen(mode==="solo"?10:pro*2);
+  show("game");zeige();
+}
+const MX=[180,100,250,110,255,95,245,120,235,180];
+const DECOR=[[40,960,"🌳",30],[325,940,"🌲",30],[30,820,"🐑",24],[320,790,"🐄",24],[330,700,"🌳",28],[40,690,"🪨",24],[325,590,"💎",22],[35,560,"⛏️",24],[40,470,"🪨",24],[325,450,"💎",22],[330,350,"🔥",26],[35,360,"🌋",28],[40,250,"🔥",26],[325,240,"🌋",28],[40,110,"🌌",26],[320,60,"🐉",30]];
+function curve(p){if(p.length<2)return"";let d="M"+p[0].x+" "+p[0].y;for(let k=0;k<p.length-1;k++){const a=p[Math.max(k-1,0)],b=p[k],c=p[k+1],e=p[Math.min(k+2,p.length-1)];d+=" C"+(b.x+(c.x-a.x)/6)+" "+(b.y+(c.y-a.y)/6)+" "+(c.x-(e.x-b.x)/6)+" "+(c.y-(e.y-b.y)/6)+" "+c.x+" "+c.y}return d}
+let mapSec=0;
+const GR0='<stop offset="0" stop-color="#5da130"/><stop offset=".29" stop-color="#6fae3c"/><stop offset=".35" stop-color="#7a7a7a"/><stop offset=".56" stop-color="#5a5a5a"/><stop offset=".62" stop-color="#9a3024"/><stop offset=".82" stop-color="#5a1a12"/><stop offset=".9" stop-color="#231542"/><stop offset="1" stop-color="#0f0820"/>';
+const THEMES=[
+{n:"Oberwelt",g:'<stop offset="0" stop-color="#5da130"/><stop offset=".45" stop-color="#6fae3c"/><stop offset=".55" stop-color="#7fc4e8"/><stop offset="1" stop-color="#bfe6f7"/>',d:["🌳","🌲","🐑","🐄","🌼","☁️"]},
+{n:"Höhle",g:'<stop offset="0" stop-color="#6a6a6a"/><stop offset="1" stop-color="#26262a"/>',d:["🪨","💎","⛏️","🦇"]},
+{n:"Nether",g:'<stop offset="0" stop-color="#9a3024"/><stop offset="1" stop-color="#3a0d0a"/>',d:["🔥","🌋","💀"]},
+{n:"Ende",g:'<stop offset="0" stop-color="#2a1a4a"/><stop offset="1" stop-color="#0b0618"/>',d:["🌌","✨","🐉"]}];
+const SLOTS=[[40,960],[325,940],[30,830],[320,800],[330,700],[40,690],[325,590],[35,560],[40,460],[325,450],[330,350],[35,360],[40,250],[325,240],[40,110],[320,60]];
+function showMap(){mode="stages";clearInterval(tInt);mapSec=Math.floor((Math.min(cleared+1,STAGES)-1)/10);drawMap(true)}
+function drawMap(auto){
+  const unl=Math.min(cleared+1,STAGES),maxSec=Math.floor((unl-1)/10);
+  mapSec=Math.max(0,Math.min(mapSec,maxSec));
+  const base=mapSec*10,P=MX.map((x,k)=>({x,y:930-k*90})),th=mapSec===0?null:THEMES[(mapSec-1)%4];
+  let s='<defs><linearGradient id="bg" x1="0" y1="1" x2="0" y2="0">'+(th?th.g:GR0)+'</linearGradient><pattern id="px" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fff" opacity=".06"/><rect x="12" y="12" width="12" height="12" fill="#fff" opacity=".06"/></pattern></defs><rect width="360" height="1000" fill="url(#bg)"/><rect width="360" height="1000" fill="url(#px)"/>';
+  (th?SLOTS.map((p,k)=>[p[0],p[1],th.d[(k+mapSec)%th.d.length],26]):DECOR).forEach(d=>{s+='<text x="'+d[0]+'" y="'+d[1]+'" font-size="'+d[3]+'" text-anchor="middle">'+d[2]+'</text>'});
+  const full=curve(P),cur=cleared-base;
+  s+='<path d="'+full+'" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/><path d="'+full+'" fill="none" stroke="#8a6238" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="'+full+'" fill="none" stroke="#c9a36a" stroke-width="3" stroke-dasharray="3 12" stroke-linecap="round"/>';
+  if(cur>=1)s+='<path d="'+curve(P.slice(0,Math.min(cur+1,10)))+'" fill="none" stroke="#8fd25a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>';
+  P.forEach((pt,k)=>{
+    const st=base+k+1,done=st<=cleared,now=!done&&st===unl,boss=st%10===0,r=boss?30:23;
+    s+='<g class="node '+(done?"done":now?"now":"lock")+'" data-s="'+st+'" tabindex="0" role="button" aria-label="Stage '+st+(done?", geschafft":now?", spielbar":", gesperrt")+'" transform="translate('+pt.x+' '+pt.y+')"><circle r="'+(r+5)+'" fill="#000" opacity=".45"/>'+(now?'<circle class="pulse" r="'+r+'"/>':"")+'<circle class="disc" r="'+r+'"/><text class="num" y="7" font-size="'+(st>=100?15:19)+'">'+st+'</text><text class="stars" y="'+(r+16)+'">'+stars(st)+'</text><text class="badge2" x="'+(r-2)+'" y="'+(-r+8)+'">'+(done?"✅":now?"":"🔒")+'</text>'+(boss?'<text class="badge2" y="'+(-r-6)+'" font-size="20">'+(st===STAGES?"🏆":"👑")+'</text>':"")+'</g>';
+  });
+  $("mapsvg").innerHTML=s;$("mapmsg").textContent="";$("mapmsg").className="fb";
+  $("mapinfo").textContent=cleared+" / "+STAGES;
+  $("maptitle").textContent="Stage "+(base+1)+"–"+(base+10)+" · "+(th?th.n:"Startwelt");
+  $("mapprev").disabled=mapSec<=0;$("mapnext").disabled=mapSec>=maxSec;
+  show("map");
+  try{const el=d_q(".node.now")||document.querySelector("#mapsvg .node");if(el&&el.scrollIntoView)el.scrollIntoView({block:"center"})}catch(e){}
+}
+function d_q(sel){const l=document.querySelectorAll("#mapsvg "+sel);return l[l.length-1]}
+function mapKlick(el){
+  const g=el.closest(".node");if(!g)return;const s=+g.dataset.s,unl=Math.min(cleared+1,STAGES);
+  if(s>unl){$("mapmsg").className="fb nope";$("mapmsg").textContent="🔒 Schaffe zuerst Stage "+unl+"!";return}
+  mode="stages";stage=s;used=new Set();rundeXp=0;startStage();
+}
+function pick(d){let c=FRAGEN.filter(q=>q.d===d&&!used.has(q.f));if(!c.length)c=FRAGEN.filter(q=>q.d===d);c=mischen(c).sort((x,y)=>gesehen.has(x.f)-gesehen.has(y.f));const q=c[0];used.add(q.f);gesehen.add(q.f);return q}
+function gen(st){
+  const m=Math.min(2+Math.floor((st-10)/15),40),R=(x,y)=>x+Math.floor(Math.random()*(y-x+1));
+  const T=[
+    ()=>{const n=R(2,3+m);return["Wie viele Eisenbarren brauchst du für "+n+" Eimer?",3*n]},
+    ()=>{const n=R(2,2+m);return["Wie viele Bretter brauchst du für "+n+" Truhen?",8*n]},
+    ()=>{const n=R(2,2+m);return["Wie viele Diamanten brauchst du für "+n+" komplette Diamantrüstungen?",24*n]},
+    ()=>{const n=4*R(2,3+m);return["Wie viele Kohle brauchst du für "+n+" Fackeln (1 Kohle und 1 Stock ergeben 4 Fackeln)?",n/4]},
+    ()=>{const n=R(2,2+m);return["Wie viele Slots haben "+n+" große Truhen zusammen?",54*n]},
+    ()=>{const n=R(2,2+m);return["Wie viele Wollblöcke brauchst du für "+n+" Betten?",3*n]},
+    ()=>{const n=R(2,2+m);return["Wie viele Diamanten brauchst du für "+n+" Diamantspitzhacken?",3*n]},
+    ()=>{const n=64*R(2,3+m)+R(1,63);return[n+" Blöcke füllen wie viele volle Stacks (64 pro Stack)?",Math.floor(n/64)]}
+  ];
+  const [f,r]=T[R(0,T.length-1)](),set=new Set([r]),step=Math.max(1,Math.round(r*0.1));
+  let tries=0;while(set.size<4&&tries++<60){const v=r+R(-4,4)*step;if(v>0)set.add(v)}
+  let k=1;while(set.size<4)set.add(r+k++);
+  const a=mischen([...set]).map(String);
+  return{f,a,r:a.indexOf(String(r)),d:3,g:true};
+}
+function startStage(){
+  if(stage<=PLAN.length)fragen=PLAN[stage-1].map(pick);
+  else{const n=stage<=50?2:3;fragen=mischen([...Array(5-n)].map(()=>pick(3)).concat([...Array(n)].map(()=>gen(stage))))}
+  try{localStorage.setItem("mcq_seen",JSON.stringify([...gesehen]))}catch(e){}
+  i=0;stRes=[];joker=stage<=30?1:0;show("game");zeige();
+}
+function istEnde(){return i===fragen.length-1||(mode==="solo"&&leben===0)||(mode==="stages"&&stRes.filter(x=>x===0).length>=2)}
+function zeige(){
+  gesperrt=false;const q=fragen[i];tZeit=mode==="stages"&&stage>10?Math.max(8,20-Math.floor((stage-10)/8)):20;
+  $("count").textContent="Frage "+(i+1)+" von "+fragen.length;
+  $("badge").textContent=q.g?"Rechenaufgabe":NAMEN[q.d];
+  $("prog").style.width=(i/fragen.length*100)+"%";
+  $("q").textContent=q.f;$("fb").textContent="";$("fb").className="fb";$("next").classList.add("hidden");
+  const t=$("turn");
+  if(mode==="duel"){t.className="turn p"+(i%2);t.textContent="🎮 "+names[i%2]+" ist dran"}else t.className="turn hidden";
+  $("joker").classList.toggle("hidden",mode==="duel");$("joker").disabled=joker<1;$("joker").textContent="50:50 ("+joker+")";
+  const box=$("answers");box.innerHTML="";
+  mischen(q.a.map((x,idx)=>({x,idx}))).forEach((o,n)=>{
+    const b=document.createElement("button");b.className="ans";b.dataset.i=o.idx;
+    b.innerHTML=`<span class="k">${"ABCD"[n]}</span><span>${esc(o.x)}</span>`;b.onclick=()=>antwort(o.idx);box.appendChild(b);
+  });
+  topbar();xpAnzeige();startTimer();
+}
+function startTimer(){
+  clearInterval(tInt);t0=Date.now();
+  tInt=setInterval(()=>{const f=1-(Date.now()-t0)/(tZeit*1000);$("tbar").style.width=Math.max(0,f*100)+"%";$("tnum").textContent=Math.max(0,Math.ceil(f*tZeit));if(f<=0){clearInterval(tInt);antwort(-1)}},100);
+}
+$("joker").onclick=()=>{
+  if(gesperrt||joker<1)return;joker--;
+  const q=fragen[i];mischen([...document.querySelectorAll("#answers .ans")].filter(b=>+b.dataset.i!==q.r)).slice(0,2).forEach(b=>{b.disabled=true;b.classList.add("weg")});
+  $("joker").disabled=true;$("joker").textContent="50:50 ("+joker+")";
+};
+function antwort(idx){
+  if(gesperrt)return;gesperrt=true;clearInterval(tInt);
+  const q=fragen[i],ok=idx===q.r;
+  document.querySelectorAll("#answers .ans").forEach(b=>{b.disabled=true;if(+b.dataset.i===q.r)b.classList.add("ok");else if(+b.dataset.i===idx)b.classList.add("bad")});
+  $("joker").disabled=true;let t;
+  if(mode==="stages"){
+    stRes[i]=ok?1:0;
+    if(ok){const g=10+Math.min(stage-1,100)*2;xp+=g;rundeXp+=g;try{localStorage.setItem("mcq_xp",xp)}catch(e){}t="Richtig! +"+g+" XP"}else t=idx<0?"Zeit abgelaufen!":"Leider falsch.";
+    xpAnzeige();
+  }else if(mode==="solo"){
+    if(ok){
+      punkte++;serie++;const g=Math.round((10+(serie>1?(serie-1)*5:0))*MULT[diff]),alt=lvlInfo(xp).l;xp+=g;rundeXp+=g;
+      try{localStorage.setItem("mcq_xp",xp)}catch(e){}
+      t="Richtig! +"+g+" XP"+(serie>1?" · Serie x"+serie:"")+(lvlInfo(xp).l>alt?" · Level up! 🎉":"");
+    }else{serie=0;leben--;t=(idx<0?"Zeit abgelaufen!":"Leider falsch.")+" Du verlierst ein Herz."}
+    xpAnzeige();
+  }else{
+    const p=i%2;if(ok){sc[p]++;t="Richtig! +1 Punkt für "+names[p]}else t=(idx<0?"Zeit abgelaufen!":"Leider falsch.")+" Kein Punkt für "+names[p];
+  }
+  $("fb").className="fb "+(ok?"good":"nope");$("fb").textContent=t;topbar();
+  const letzte=istEnde();
+  $("next").textContent=letzte?(mode==="stages"?"Stage-Ergebnis":"Ergebnis ansehen"):(mode==="duel"?"Weiter: "+names[(i+1)%2]:"Weiter");
+  $("next").classList.remove("hidden");$("next").focus();
+}
+$("next").onclick=()=>{if(istEnde())ende();else{i++;zeige()}};
+function stageEnde(){
+  const r=stRes.filter(x=>x===1).length,ok=r>=NEED,fin=ok&&stage>=STAGES;let bonus=0;
+  if(ok){bonus=20+Math.min(stage,100)*5;xp+=bonus;rundeXp+=bonus;if(stage>cleared)cleared=stage;try{localStorage.setItem("mcq_xp",xp);localStorage.setItem("mcq_cleared",cleared)}catch(e){}}
+  xpAnzeige();
+  $("trophy").textContent=fin?"👑":ok?"✅":"💥";
+  $("score").textContent=r+" / 5";
+  $("msg").textContent=fin?"Alle "+STAGES+" Stages geschafft! Du bist eine Minecraft-Legende.":ok?"Stage "+stage+" geschafft! +"+bonus+" Bonus-XP":"Stage "+stage+" nicht geschafft. Du brauchst "+NEED+" von 5 richtigen.";
+  $("endinfo").innerHTML=ok&&!fin?`<p class="msg">Nächste Stage: ${stage+1} · ${stars(stage+1)}</p>`:`<p class="msg">${rundeXp} XP in diesem Durchlauf</p>`;
+  $("again").textContent=fin?"Zur Karte":ok?"Weiter zu Stage "+(stage+1):"Stage "+stage+" wiederholen";
+  endAct=fin?showMap:ok?()=>{stage++;startStage()}:startStage;toMap=true;$("tomenu").textContent="Zur Karte";
+}
+function ende(){
+  clearInterval(tInt);show("end");endAct=start;toMap=false;$("tomenu").textContent="Zum Menü";$("again").textContent="Nochmal spielen";
+  if(mode==="stages"){stageEnde();return}
+  if(mode==="solo"){
+    const p=punkte/fragen.length;
+    $("trophy").textContent=leben===0?"💀":p===1?"🏆":p>=.7?"💎":"⛏";
+    $("score").textContent=punkte+" / "+fragen.length;
+    $("msg").textContent=leben===0?"Game over! Du hast alle Herzen verloren.":p===1?"Perfekt! Du bist ein echter Meisterbauer.":p>=.7?"Stark! Du kennst dich gut aus.":"Weiter üben, bald bist du Profi.";
+    $("endinfo").innerHTML=`<p class="msg">+${rundeXp} XP in dieser Runde · Gesamt ${xp} XP (Level ${lvlInfo(xp).l})</p>`;
+  }else{
+    const [a,b]=sc;$("trophy").textContent=a===b?"🤝":"🏆";
+    $("score").textContent=a+" : "+b;
+    $("msg").textContent=a===b?"Unentschieden! Zeit für eine Revanche.":names[a>b?0:1]+" gewinnt das Duell!";
+    $("endinfo").innerHTML=`<div class="duelres">${[0,1].map(p=>`<div class="chip p${p}${sc[p]>sc[1-p]?" win":""}"><span>${esc(names[p])}</span><b>${sc[p]}</b></div>`).join("")}</div>`;
+  }
+}
+$("go").onclick=()=>mode==="stages"?showMap():start();$("again").onclick=()=>endAct();
+$("tomenu").onclick=()=>{if(toMap)showMap();else{updateMenu();show("menu")}};
+$("mapsvg").onclick=e=>mapKlick(e.target);
+$("mapsvg").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();mapKlick(e.target)}};
+$("mapback").onclick=()=>{updateMenu();show("menu")};
+$("mapprev").onclick=()=>{mapSec--;drawMap()};$("mapnext").onclick=()=>{mapSec++;drawMap()};
+renderSteve();xpAnzeige();updateMenu();
+</script>
+</body>
+</html>
